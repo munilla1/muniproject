@@ -26,6 +26,9 @@
             <li sec:authorize="hasRole('ADMIN')">
 			    <a href="/admin/subir-producto">Subir producto</a>
 			</li>
+            <li sec:authorize="hasRole('ADMIN')">
+			    <a href="/agenda">Agenda</a>
+			</li>
         </ul>
     </nav>
     <div class="contcerrarsesion">
@@ -40,48 +43,87 @@
     </div>
 </header>
 
-<div>
-    <img class="sinfo" th:src="@{/imagenes/sinfo.png}">
-</div>
 
-<div class="sidebar">
-	<h3 class="Presentacion"><u>Conóceme</u></h3>
-	<p><strong><u>MuniRehab</u></strong> es una empresa especializada en la readaptación de futbolistas tras lesiones, especialmente lesiones de ligamento cruzado anterior (LCA). Se trata de un equipo profesional que combina experiencia práctica con evidencia científica para ofrecer recuperaciones seguras, efectivas y personalizadas, tanto de forma online como presencial.<br><br>
-	Nuestra misión es ayudar a los futbolistas a recuperar su mejor versión física y volver al campo con confianza, basándose en programas estructurados de rehabilitación y seguimiento continuo.</p>
 
-	<h3 class="Presentacion"><u>¿Qué ofrecemos?</u></h3>
-    <h5 class="LCA">📚 Infografías Profesionales para Entrenadores Personales</h5>
-    <p>Descarga infografías listas para usar que te ayudarán a comunicar rutinas, técnicas y consejos de entrenamiento de forma clara, visual y efectiva. Ahorra tiempo y eleva la calidad de tu servicio como entrenador.</p>
+<div class="cloud-layout">
+    <div class="cloud-intro-row">
+        <img class="sinfo" th:src="@{/imagenes/sinfo.png}" alt="Foto informativa de MuniRehab">
 
-    <h5 class="LCA">🩹 Programa LCA Fútbol Return</h5>
-    <p>El único programa de readaptación online especializado en futbolistas, basado en la evidencia actual y la práctica, diseñado para ayudarte a volver a jugar al fútbol de forma óptima, alcanzando el mismo nivel que antes y sin miedo a recaídas.</p>
-
-	<h5 class="LCA">📈 Seguimiento y soporte continuo</h5>
-    <p>Acompañamiento por parte de un especialista que responde dudas, corrige ejercicios y ajusta el programa según la evolución del jugador.</p>
-
-	<h5 class="LCA">🤝 Apoyo extra</h5>
-    <p>Acceso a una comunidad, material complementario y apoyo nutricional y psicológico durante el proceso de recuperación.</p>
-
-	<h5 class="LCA">⚽ Otros servicios para futbolistas</h5>
-    <p>· Preparación física para mejorar el rendimiento (fuerza, velocidad, resistencia), disponible online y presencial.<br>
-    · Mejora de rendimiento para fútbol base, centrado en coordinación, técnica de carrera y prevención de lesiones (solo presencial).<br>
-    · Readaptación de otras lesiones (esguinces, roturas de fibras, pubalgia, tendinitis, etc.), con enfoque presencial.<br><br></p>
-
-    <iframe src="https://www.youtube.com/embed/9wDmS-faD78" title="Testimonio LCA REHAB" allowfullscreen></iframe>
-    <iframe src="https://www.youtube.com/embed/w-EC8_0y3NM" title="Testimonio LCA REHAB" allowfullscreen></iframe>
-    <iframe src="https://www.youtube.com/embed/O08tYihpvB8" title="Testimonio LCA REHAB" allowfullscreen></iframe>
-    <iframe src="https://www.youtube.com/embed/lwZnC8MT7go" title="Testimonio LCA REHAB" allowfullscreen></iframe>
-
-    <img class="imagemus" th:src="@{/imagenes/mus.png}" alt="Logo">
-
-    <div class="contacto">
-        <p>
-            <img class="icono-red" th:src="@{/imagenes/whats.png}" alt="WhatsApp">+34 604 94 49 97
-            <a href="https://www.instagram.com/muni.rehab" target="_blank" style="color: white;">
-                <img class="icono-red" th:src="@{/imagenes/inst.png}" alt="Instagram">muni.rehab
-            </a>
-        </p>
+        <section class="cloud-card cloud-card--intro">
+            <h3 class="cloud-title"><u>Conóceme</u></h3>
+            <p class="cloud-text"><strong><u>MuniRehab</u></strong> es una empresa especializada en la readaptación de futbolistas tras lesiones, especialmente lesiones de ligamento cruzado anterior (LCA). Se trata de un equipo profesional que combina experiencia práctica con evidencia científica para ofrecer recuperaciones seguras, efectivas y personalizadas, tanto de forma online como presencial.<br><br>
+            Nuestra misión es ayudar a los futbolistas a recuperar su mejor versión física y volver al campo con confianza, basándose en programas estructurados de rehabilitación y seguimiento continuo.</p>
+        </section>
     </div>
+
+    <section class="journey-grid">
+        <article class="journey-card journey-card--highlight">
+            <span class="journey-kicker">1. Base del proceso</span>
+            <h4>Valoración inicial</h4>
+            <p>Registra lesión, dolor, objetivo y deporte para orientar la readaptación desde el primer día.</p>
+            <a class="journey-link" th:href="@{/valoracion-inicial}">Abrir valoración</a>
+        </article>
+
+        <article class="journey-card">
+            <span class="journey-kicker">2. Estructura del plan</span>
+            <h4>Plan de rehabilitación por fases</h4>
+            <p>Consulta qué hacer en cada etapa y qué criterios usar para pasar a la siguiente.</p>
+            <a class="journey-link" th:href="@{/plan-fases}">Ver fases</a>
+        </article>
+
+        <article class="journey-card">
+            <span class="journey-kicker">3. Trabajo diario</span>
+            <h4>Biblioteca de ejercicios</h4>
+            <p>Accede a ejercicios guiados con objetivo, repeticiones, errores comunes y uso recomendado.</p>
+            <a class="journey-link" th:href="@{/biblioteca-ejercicios}">Explorar ejercicios</a>
+        </article>
+    </section>
+
+    <section class="cloud-card cloud-card--accent">
+        <h5 class="cloud-subtitle">1️⃣ Infografías Profesionales para Entrenadores Personales</h5>
+        <p class="cloud-text">Descarga infografías listas para usar que te ayudarán a comunicar rutinas, técnicas y consejos de entrenamiento de forma clara, visual y efectiva. Ahorra tiempo y eleva la calidad de tu servicio como entrenador.</p>
+    </section>
+
+    <section class="cloud-card cloud-card--accent">
+        <h5 class="cloud-subtitle">2️⃣ Programa LCA Fútbol Return</h5>
+        <p class="cloud-text">El único programa de readaptación online especializado en futbolistas, basado en la evidencia actual y la práctica, diseñado para ayudarte a volver a jugar al fútbol de forma óptima, alcanzando el mismo nivel que antes y sin miedo a recaídas.</p>
+    </section>
+
+    <section class="cloud-card cloud-card--accent">
+        <h5 class="cloud-subtitle">3️⃣ Seguimiento y soporte continuo</h5>
+        <p class="cloud-text">Acompañamiento por parte de un especialista que responde dudas, corrige ejercicios y ajusta el programa según la evolución del jugador.</p>
+    </section>
+
+    <section class="cloud-card cloud-card--accent">
+        <h5 class="cloud-subtitle">4️⃣ Apoyo extra</h5>
+        <p class="cloud-text">Acceso a una comunidad, material complementario y apoyo nutricional y psicológico durante el proceso de recuperación.</p>
+    </section>
+
+    <section class="cloud-card cloud-card--accent">
+        <h5 class="cloud-subtitle">5️⃣ Otros servicios para futbolistas</h5>
+        <p class="cloud-text">· Preparación física para mejorar el rendimiento (fuerza, velocidad, resistencia), disponible online y presencial.<br>
+        · Mejora de rendimiento para fútbol base, centrado en coordinación, técnica de carrera y prevención de lesiones (solo presencial).<br>
+        · Readaptación de otras lesiones (esguinces, roturas de fibras, pubalgia, tendinitis, etc.), con enfoque presencial.</p>
+    </section>
+
+    <section class="cloud-card cloud-card--media">
+        <iframe src="https://www.youtube.com/embed/9wDmS-faD78" title="Testimonio LCA REHAB" allowfullscreen></iframe>
+        <iframe src="https://www.youtube.com/embed/w-EC8_0y3NM" title="Testimonio LCA REHAB" allowfullscreen></iframe>
+        <iframe src="https://www.youtube.com/embed/O08tYihpvB8" title="Testimonio LCA REHAB" allowfullscreen></iframe>
+        <iframe src="https://www.youtube.com/embed/lwZnC8MT7go" title="Testimonio LCA REHAB" allowfullscreen></iframe>
+    </section>
+
+    <section class="cloud-card cloud-card--brand">
+        <img class="imagemus" th:src="@{/imagenes/mus.png}" alt="Logo">
+        <div class="contacto">
+            <p style="color: white;">
+                <img class="icono-red" th:src="@{/imagenes/whats.png}" alt="WhatsApp">+34 604 94 49 97
+                <a href="https://www.instagram.com/muni.rehab" target="_blank" style="color: white;">
+                    <img class="icono-red" th:src="@{/imagenes/inst.png}" alt="Instagram">muni.rehab
+                </a>
+            </p>
+        </div>
+    </section>
 </div>
 
 <video class="video-container" id="video-bg" muted autoplay loop>

@@ -1,75 +1,163 @@
 body {
-    background: #000;
-    font-family: 'Arial', sans-serif;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    background: #050505;
 }
 
-.panel-form {
-    width: 420px;
-    background: #fdf4ea;
-    padding: 30px;
-    border-radius: 18px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-    color: #222;
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.84) 60%, rgba(0, 0, 0, 0.92) 100%);
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+    z-index: 0;
 }
 
-.panel-form h2 {
-    margin-bottom: 20px;
-    font-size: 26px;
-    font-weight: bold;
-    color: #ff7a00;
-    border-bottom: 2px solid #222;
-    padding-bottom: 8px;
+header.contenedor,
+.pie-pagina {
+    position: relative;
+    z-index: 3;
 }
 
-.panel-form label {
-    display: block;
-    margin-top: 15px;
-    margin-bottom: 6px;
-    font-weight: bold;
-}
-
-.panel-form input,
-.panel-form textarea {
+.video-container {
+    position: fixed;
+    inset: 0;
     width: 100%;
-    padding: 10px 12px;
-    border-radius: 8px;
-    border: 1px solid #ccc;
-    font-size: 14px;
-    box-sizing: border-box;
-}
-
-.panel-form textarea {
-    resize: none;
-    height: 90px;
-}
-
-.panel-form input[type="file"] {
-    background: #fff;
-}
-
-.panel-form button {
-    margin-top: 25px;
-    width: 100%;
-    padding: 12px;
-    background: #0d6efd;
-    border: none;
-    border-radius: 10px;
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background 0.2s ease;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
 }
 
 .panel-wrapper {
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    min-height: 100vh;
-    padding-top: 40px;
-    padding-bottom: 40px;
+    min-height: calc(100vh - 120px);
+    padding: 26px 18px 48px;
+    position: relative;
+    z-index: 2;
+}
+
+.panel-form {
+    width: min(560px, 100%);
+    background: linear-gradient(135deg, rgba(12, 12, 12, 0.84), rgba(28, 28, 28, 0.7));
+    border: 1px solid rgba(255, 196, 87, 0.2);
+    border-radius: 24px;
+    padding: 24px 22px;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(18px);
+    color: #ffffff;
+}
+
+.panel-form h2 {
+    margin: 0 0 16px;
+    font-size: clamp(1.6rem, 3.2vw, 2rem);
+    font-weight: 800;
+    color: #ffcf71;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    padding-bottom: 10px;
+}
+
+.panel-form label {
+    display: block;
+    margin-top: 14px;
+    margin-bottom: 7px;
+    font-weight: 700;
+    color: #f3f3f3;
+}
+
+.panel-form input,
+.panel-form textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    font-size: 15px;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.panel-form textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.panel-form input::placeholder,
+.panel-form textarea::placeholder {
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.panel-form input:focus,
+.panel-form textarea:focus {
+    border-color: rgba(255, 196, 87, 0.72);
+    box-shadow: 0 0 0 3px rgba(255, 196, 87, 0.18);
+}
+
+.panel-form input[type="file"] {
+    padding: 10px;
+    cursor: pointer;
+}
+
+.panel-form input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-weight: 700;
+    color: #1f1f1f;
+    background: linear-gradient(135deg, #ffd36a, #f1a421);
+    cursor: pointer;
+}
+
+.panel-form button {
+    margin-top: 22px;
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 12px;
+    color: #111;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    background: linear-gradient(135deg, #ffcd52, #f4a300);
+    box-shadow: 0 10px 25px rgba(252, 183, 52, 0.35);
+    transition: transform 0.2s ease, filter 0.2s ease;
 }
 
 .panel-form button:hover {
-    background: #084298;
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+}
+
+.panel-form button:active {
+    transform: scale(0.98);
+}
+
+.error {
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(229, 57, 53, 0.18);
+    border: 1px solid rgba(229, 57, 53, 0.48);
+    color: #ffb4b2;
+    font-weight: 700;
+}
+
+@media (max-width: 768px) {
+    .panel-wrapper {
+        padding: 18px 12px 32px;
+    }
+
+    .panel-form {
+        padding: 18px 16px;
+        border-radius: 18px;
+    }
 }

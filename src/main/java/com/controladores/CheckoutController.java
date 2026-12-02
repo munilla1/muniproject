@@ -1,8 +1,6 @@
 package com.controladores;
 
 import java.math.BigDecimal;
-import java.util.Currency;
-import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -47,8 +45,8 @@ public class CheckoutController {
 
         model.addAttribute("productoId", producto.getId());
         model.addAttribute("precio", producto.getPrecio());
+        model.addAttribute("nombreProducto", producto.getNombre());
         model.addAttribute("stripePublicKey", stripePublicKey);
-        model.addAttribute("currencies", List.of(Currency.getInstance("EUR")));
 
         return "checkout";
     }
@@ -66,8 +64,6 @@ public class CheckoutController {
 
     	Long amount = producto.getPrecio().multiply(BigDecimal.valueOf(100)).longValue();
 
-        String description = producto.getDescripcion();
-        String currency = requestBody.getOrDefault("currency", "EUR").toString();
         String stripeEmail = requestBody.getOrDefault("email", "").toString();
         String paymentMethodId = requestBody.getOrDefault("paymentMethodId", "").toString();
 
@@ -82,6 +78,8 @@ public class CheckoutController {
 
         try {
             // 🔹 Procesar el pago con el producto dinámico
+            String description = producto.getNombre();
+            String currency = "EUR";
             PaymentRequest request = new PaymentRequest(producto.getId(), description, currency, stripeEmail, paymentMethodId, amount);
             PaymentResponse response = paymentService.processPayment(request);
 
@@ -103,12 +101,26 @@ public class CheckoutController {
     
     @GetMapping("/result")
     public String mostrarResultado(@RequestParam(required = false) String paymentId, HttpSession session, Model model) {
+        String paymentIntentId = (paymentId != null && !paymentId.isBlank())
+                ? paymentId
+                : (session.getAttribute("paymentIntentId") instanceof String
+                    ? (String) session.getAttribute("paymentIntentId")
+                    : null);
+
         // 🔹 Recupera productoId con conversión segura
         Long productoId = (session.getAttribute("productoId") instanceof Long) 
             ? (Long) session.getAttribute("productoId") 
             : null;
 
-        model.addAttribute("paymentIntentId", paymentId);
+        if (productoId != null) {
+            Producto producto = productoRepository.findById(productoId)
+                .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado"));
+
+            model.addAttribute("nombreProducto", producto.getNombre());
+            model.addAttribute("precioProducto", producto.getPrecio());
+        }
+
+        model.addAttribute("paymentIntentId", paymentIntentId);
         model.addAttribute("productoId", productoId); // ✅ necesario para que se muestre el botón de descarga
         model.addAttribute("usuario", session.getAttribute("usuario"));
 

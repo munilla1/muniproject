@@ -1,6 +1,7 @@
 package com.service;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -145,8 +146,17 @@ public class UsuarioService {
 
         System.out.println("baseUrl = " + baseUrl);
 
-        Usuario usuario = usuarioRepository.findByCorreo(correo)
-                .orElseThrow(() -> new RuntimeException("No existe una cuenta con ese correo"));
+        Optional<Usuario> usuarioOpt = usuarioRepository.findByCorreo(correo);
+
+        if (usuarioOpt.isEmpty()) {
+            // Simular tiempo de respuesta para evitar pistas
+            try { Thread.sleep(500); } catch (InterruptedException ignored) {}
+
+            System.out.println("Solicitud de recuperación (correo no registrado)");
+            return;
+        }
+
+        Usuario usuario = usuarioOpt.get();
 
         // 🔥 BORRAR TOKEN ANTERIOR (CLAVE)
         tokenRepository.findByUsuario(usuario)

@@ -1,7 +1,6 @@
 package com.controladores;
 
 import java.util.List;
-import java.util.Objects;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -12,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import com.DTOs.EliminarDTO;
 import com.DTOs.RegistroDTO;
 import com.model.PaymentEntity;
-import com.model.Producto;
 import com.model.Usuario;
 import com.repository.PaymentRepository;
 import com.service.CustomUserDetails;
@@ -20,6 +18,8 @@ import com.service.CustomUserDetails;
 @Controller
 @RequestMapping("/perfil")
 public class PerfilController {
+
+    private record CompraPerfilView(Long productoId, String nombre, String descripcion, String paymentIntentId) {}
 
     private final PaymentRepository paymentRepository;
 
@@ -33,7 +33,7 @@ public class PerfilController {
             Model model) {
 
         if (userDetails == null) {
-            return "redirect:/login";
+            return "redirect:/registro-login";
         }
 
         Usuario usuario = userDetails.getUsuario();
@@ -45,16 +45,20 @@ public class PerfilController {
             pagos = List.of();
         }
 
-        List<Producto> productosComprados = pagos.stream()
-                .map(PaymentEntity::getProducto)
-                .filter(Objects::nonNull)
-                .distinct()
+        List<CompraPerfilView> comprasRealizadas = pagos.stream()
+            .filter(pago -> pago.getProducto() != null)
+            .map(pago -> new CompraPerfilView(
+                pago.getProducto().getId(),
+                pago.getProducto().getNombre(),
+                pago.getProducto().getDescripcion(),
+                pago.getPaymentIntentId()))
                 .toList();
 
         model.addAttribute("usuarioNombre", usuario.getUsername());
+        model.addAttribute("usuarioActual", usuario);
         model.addAttribute("registroDTO", new RegistroDTO());
         model.addAttribute("eliminarDTO", new EliminarDTO());
-        model.addAttribute("productosComprados", productosComprados);
+        model.addAttribute("comprasRealizadas", comprasRealizadas);
 
         return "perfil";
     }

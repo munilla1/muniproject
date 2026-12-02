@@ -1,89 +1,218 @@
 body {
-    background: #121212;
     color: #fff;
     font-family: Arial, sans-serif;
     margin: 0;
-    padding: 0;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    background: #050505;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.82) 55%, rgba(0, 0, 0, 0.9) 100%);
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.auth-wrapper {
+    min-height: 100vh;
     display: flex;
-    justify-content: center;
     align-items: center;
-    height: 100vh;
+    justify-content: center;
+    padding: 0 24px 24px;
 }
 
-.container {
-    width: 500px;
-    padding: 25px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
+.auth-content {
+    width: min(480px, 100%);
+    position: relative;
+    z-index: 2;
+}
+
+.formularios {
+    width: 100%;
+}
+
+.form {
+    width: 100%;
+    padding: 20px 20px 20px;
+    background: linear-gradient(135deg, rgba(12, 12, 12, 0.82), rgba(28, 28, 28, 0.68));
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 24px;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.6);
+    margin-top: 0;
+}
+
+.auth-switch {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.auth-switch button {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 700;
+    font-size: 1.05rem;
+    padding: 10px 14px;
+    border-bottom: 3px solid transparent;
+}
+
+.auth-switch button.active {
+    color: #ffbe45;
+    border-bottom-color: #ffbe45;
+}
+
+.auth-form h2 {
+    font-size: 2rem;
+    margin: 0 0 14px;
+    color: #fff;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.secure-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 207, 113, 0.18);
+    border: 1px solid rgba(255, 207, 113, 0.3);
+    font-size: 1rem;
+}
+
+.secure-note {
+    margin: 14px 0 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 193, 79, 0.18);
+    border: 1px solid rgba(255, 193, 79, 0.52);
+    color: #ffd98a;
+    font-size: 0.92rem;
     text-align: center;
-    box-shadow: 0 4px 10px rgba(255, 165, 0, 0.3);
-    border: 2px solid #ffa500;
 }
 
-h1 {
-    color: #ffa500;
-    font-size: 26px;
-    margin-bottom: 20px;
+.purchase-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 10px 0 14px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.purchase-summary-label {
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.62);
+}
+
+.purchase-summary strong {
+    font-size: 1.1rem;
+    color: #fff;
+}
+
+.purchase-summary-price {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #ffcf71;
 }
 
 label {
     display: block;
-    margin-top: 10px;
+    margin-top: 12px;
     font-size: 16px;
+    color: #ffffff;
+    text-align: left;
 }
 
-input, select {
-    width: 90%;
-    padding: 10px;
-    border: 1px solid #ffa500;
-    border-radius: 5px;
-    background: rgba(255, 255, 255, 0.15);
+.field-shell {
+    margin-top: 8px;
+    padding: 2px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(255, 210, 103, 0.28), rgba(255, 255, 255, 0.03));
+}
+
+input,
+select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.1);
     color: #fff;
     font-size: 15px;
     display: block;
-    margin: 8px auto;
+    outline: none;
+}
+
+input::placeholder {
+    color: rgba(255, 255, 255, 0.72);
 }
 
 #card-element {
-    background-color:gray;
-    padding: 15px;
-    border-radius: 8px;
-    border: 2px solid #ffa500;
-    box-shadow: 0 4px 8px rgba(255, 165, 0, 0.3);
-    width: 90%;
-    margin: auto;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 16px 16px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    width: 100%;
+    color: white;
+    min-height: 52px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
 }
 
 #card-errors {
-    color: #ff3333;
+    color: #ff8a8a;
     font-size: 14px;
     margin-top: 10px;
-    text-align: center;
+    text-align: left;
+    min-height: 20px;
 }
 
 .custom-button {
-    background: linear-gradient(135deg, #ff8c00, #ffa500);
+    background: linear-gradient(135deg, #ffcd52, #f4a300);
     border: none;
-    color: #fff;
+    color: #0a0a0a;
     padding: 12px 20px;
     font-size: 18px;
     font-weight: bold;
     cursor: pointer;
-    border-radius: 6px;
-    transition: background 0.3s ease-in-out, transform 0.2s;
-    width: 92%;
+    border-radius: 12px;
+    transition: transform 0.2s ease, filter 0.2s ease;
+    width: 100%;
     display: block;
-    margin: 20px auto;
-    box-shadow: 0 3px 6px rgba(255, 140, 0, 0.4);
+    margin: 16px auto 0;
+    box-shadow: 0 8px 20px rgba(252, 183, 52, 0.35);
 }
 
 .custom-button:hover {
-    background: linear-gradient(135deg, #ff6600, #ff8c00);
-    transform: scale(1.05);
+    filter: brightness(1.04);
+    transform: translateY(-1px);
 }
 
 .custom-button:active {
-    transform: scale(0.95);
+    transform: scale(0.98);
 }
 
-
+/* VIDEO FONDO */
+.video-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}

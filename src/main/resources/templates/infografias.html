@@ -42,107 +42,53 @@ xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
         <source th:src="@{/imagenes/espacio.mp4}" type="video/mp4">
     </video>
     
-    <div class="cartas">
-	    <div th:each="producto : ${productos}">
-			
-	        <!-- CARD -->
-	        <div class="card-container">
-	            <div class="card">
-	                <img th:src="${producto.rutaImagen}" alt="Imagen del producto">
-	
-	                <div class="card-content">
-	                    <h2 th:text="${producto.nombre}"></h2>
-	                    <p th:text="${producto.descripcion}"></p>
-	                </div>
-	            </div>
-	        </div>
-	
-	        <!-- BOTÓN COMPRA -->
-	        <form th:action="@{/checkout(productoId=${producto.id})}" method="get">
-	            <input type="hidden" name="productoId" th:value="${producto.id}">
-	            <button type="submit" class="custom-button">
-	                <span th:text="'Adquirir - ' + ${producto.precio} + '€'"></span>
-	            </button>
-	        </form>
-	        <form th:if="${#authorization.expression('hasRole(''ADMIN'')')}"
-			      th:action="@{/admin/productos/eliminar/{id}(id=${producto.id})}"
-			      method="post"
-			      onsubmit="return confirm('¿Seguro que quieres eliminar este producto?');">
-			
-			    <button type="submit" class="delete-button">
-			        Eliminar producto
-			    </button>
-			</form>
-	    </div>
-	</div>
-    
-    <!-- <div class="cartas">
-	    <div class="card-container">
-	        <div class="card">
-	            <img th:src="@{/imagenes/in_I.jpg}" alt="Imagen 1">
-	            <div class="card-content">
-	                <h2>Herramientas de Alto Rendimiento para Entrenadores</h2>
-	                <p>Organiza, monitoriza y optimiza tus sesiones de entrenamiento con infografías descargables basadas en datos reales. Desde planificación de microciclos y tareas, hasta control de carga, bienestar y lesiones, todo lo que un entrenador necesita en un solo lugar.</p>
-	            </div>
-	        </div>
-	    </div>
-	    <form th:action="@{/checkout(productoId=1)}" method="get">
-	    	<input type="hidden" name="productoId" value="1">
-	        <button type="submit" class="custom-button">Adquirir - 9,99€</button>
-	    </form>
-	    <div class="card-container">
-	        <div class="card">
-	            <img th:src="@{/imagenes/in_II.jpg}" alt="Imagen 2">
-	            <div class="card-content">
-	                <h2>Ciencia y Entrenamiento en Formato Visual</h2>
-	                <p>Accede a una colección de infografías basadas en evidencia científica sobre fuerza, hipertrofia, prevención de lesiones, nutrición y recuperación. Una herramienta visual y práctica para entrenadores personales, preparadores físicos y profesionales del deporte que buscan comunicar de forma clara, actual y efectiva.</p>
-	            </div>
-	        </div>
-	    </div>
-	    <form th:action="@{/checkout(productoId=2)}" method="get">
-	    	<input type="hidden" name="productoId" value="2">
-	        <button type="submit" class="custom-button">Adquirir - 5,99€</button>
-	    </form>
-	    <div class="card-container">
-	        <div class="card">
-	            <img th:src="@{/imagenes/in_III.jpg}" alt="Imagen 3">
-	            <div class="card-content">
-	                <h2>Control Inteligente de la Carga de Entrenamiento</h2>
-	                <p>Monitorea y analiza la percepción del esfuerzo diario y crónico de tus deportistas. Optimiza el rendimiento, reduce el riesgo de lesiones y toma decisiones basadas en datos objetivos y subjetivos. Una herramienta esencial para entrenadores que buscan una planificación más precisa y personalizada.</p>
-	            </div>
-	        </div>
-	    </div>
-	    <form th:action="@{/checkout(productoId=3)}" method="get">
-	        <input type="hidden" name="productoId" value="3">
-	        <button type="submit" class="custom-button">Adquirir - 7,99€</button>
-	    </form>
-	    <div class="card-container">
-	        <div class="card">
-	            <img th:src="@{/imagenes/in_IV.jpg}" alt="Imagen 4">
-	            <div class="card-content">
-	                <h2>Programa de Entrenamiento y Optimización Física</h2>
-	                <p>El documento es un recopilatorio estructurado de ejercicios y protocolos de entrenamiento físico y técnico. Está enfocado en la mejora del rendimiento deportivo a través de diversas metodologías, incluyendo activación neuromuscular, entrenamiento de fuerza, movilidad, propiocepción y ejercicios tácticos. Se abordan distintas zonas de trabajo, como la zona de porteros, ejercicios de fuerza específica, resistencia y velocidad, además de sesiones de activación preventiva.</p>
-	            </div>
-	        </div>
-	    </div>
-	    <form th:action="@{/checkout(productoId=4)}" method="get">
-	    	<input type="hidden" name="productoId" value="4">
-	        <button type="submit" class="custom-button">Adquirir - 6,99€</button>
-	    </form>
-	    <div class="card-container">
-	        <div class="card">
-	            <img th:src="@{/imagenes/in_V.jpg}" alt="Imagen 5">
-	            <div class="card-content">
-	                <h2>Registro y Análisis de Wellness Deportivo</h2>
-	                <p>Seguimiento y análisis de datos de bienestar de jugadores durante una temporada deportiva. Está estructurado por microciclos y sesiones, permitiendo registrar información clave sobre el estado físico y recuperación de los atletas. Incluye métricas de wellness diario, wellness crónico y wellness acumulado, que ayudan a evaluar la carga de entrenamiento y la respuesta del cuerpo a lo largo del tiempo.</p>
-	            </div>
-	        </div>
-	    </div>
-	    <form th:action="@{/checkout(productoId=5)}" method="get">
-	    	<input type="hidden" name="productoId" value="5">
-	        <button type="submit" class="custom-button">Adquirir - 7,99€</button>
-	    </form>
-	</div> -->
+    <section class="catalogo-wrap">
+        <div class="catalogo-header">
+            <span class="catalogo-chip">Catálogo digital</span>
+            <h1>Infografías y recursos para comprar</h1>
+            <p>Descubre los productos disponibles en Azure Blob Storage y accede a la compra desde una vista clara y moderna.</p>
+        </div>
+
+        <div class="catalogo-grid">
+            <article class="product-card" th:each="producto : ${productos}">
+                <div class="product-media">
+                    <img th:if="${producto.rutaImagen != null and !#strings.isEmpty(producto.rutaImagen)}"
+                        th:src="${producto.rutaImagen}"
+                        th:alt="${producto.nombre}">
+                    <img th:unless="${producto.rutaImagen != null and !#strings.isEmpty(producto.rutaImagen)}"
+                        th:src="@{/imagenes/mus.png}"
+                        th:alt="${producto.nombre}">
+                </div>
+
+                <div class="product-body">
+                    <span class="product-tag">Producto digital</span>
+                    <h2 th:text="${producto.nombre}">Nombre del producto</h2>
+                    <p th:text="${producto.descripcion}">Descripción del producto</p>
+
+                    <div class="product-meta">
+                        <span class="product-price" th:text="' ' + ${producto.precio} + ' €'">9.99 €</span>
+                        <span class="product-status" th:text="${producto.disponible} ? 'Disponible' : 'No disponible'">Disponible</span>
+                    </div>
+
+                    <div class="product-actions">
+                        <form th:action="@{/checkout(productoId=${producto.id})}" method="get">
+                            <input type="hidden" name="productoId" th:value="${producto.id}">
+                            <button type="submit" class="custom-button">
+                                <span th:text="'Adquirir - ' + ${producto.precio} + '€'">Adquirir</span>
+                            </button>
+                        </form>
+
+                        <form th:if="${#authorization.expression('hasRole(''ADMIN'')')}"
+                              th:action="@{/admin/productos/eliminar/{id}(id=${producto.id})}"
+                              method="post"
+                              onsubmit="return confirm('¿Seguro que quieres eliminar este producto?');">
+                            <button type="submit" class="delete-button">Eliminar producto</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
     
 
     <div class="pie-pagina">

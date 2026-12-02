@@ -19,6 +19,8 @@
 
 <body>
 
+<script src="/js/session.js"></script>
+
 <header class="contenedor">
     <img th:src="@{/imagenes/mus.png}" alt="Logo" class="logo">
 
@@ -48,6 +50,7 @@
 
         <div class="contDdboton">
             <form th:action="@{/logout}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                 <button type="submit" id="ddboton2" class="btn btn-primary">
                     Cerrar sesión
                 </button>
@@ -56,111 +59,133 @@
     </div>
 </header>
 
-<div class="contenedor-perfil" sec:authorize="isAuthenticated()">
-
-    <!-- Productos comprados -->
-    <div class="productos-comprados">
-        <h1>Bienvenido a tu perfil</h1>
-        <h2>Productos comprados:</h2>
-
-        <ul id="productosComprados">
-
-		    <li th:if="${productosComprados == null or #lists.isEmpty(productosComprados)}"
-		        class="empty-message">
-		        No has comprado ningún producto aún.
-		    </li>
-		
-		    <li th:each="producto, iterStat : ${productosComprados}"
-		        th:if="${productosComprados != null}">
-		        <span th:text="${iterStat.count}"></span>.
-		        <span th:text="${producto.nombre}"></span>
-		        -
-		        <a th:href="@{/ver/{id}(id=${producto.id})}">Ver</a>
-		    </li>
-		
-		</ul>
-
+<section class="page-shell perfil-shell" sec:authorize="isAuthenticated()">
+    <div class="page-hero perfil-hero">
+        <span class="page-chip">Área personal</span>
+        <h1>Gestiona tu cuenta y tus recursos adquiridos</h1>
+        <p>Desde aquí puedes descargar tus productos, actualizar tus datos de acceso o eliminar tu cuenta si lo necesitas.</p>
     </div>
 
-    <div class="formularios-contenedor">
-
-        <!-- Modificar usuario -->
-        <div class="formularios">
-            <div class="form">
-                <h1><b>Modificar Usuario</b></h1>
-
-                <div th:if="${mensaje != null}"
-                     class="alert alert-success alert-pequeno">
-                    <p th:text="${mensaje}"></p>
-                </div>
-
-                <div th:if="${errorModificar != null}"
-                     class="alert alert-danger alert-pequeno">
-                    <p th:text="${errorModificar}"></p>
-                </div>
-
-                <form th:action="@{/modificar}" method="post">
-
-                    <label for="usernameModificar">Nuevo Nombre de Usuario:</label>
-                    <input type="text" id="usernameModificar" name="username"
-                           class="etivertical" required>
-
-                    <label for="correo">Nuevo Correo:</label>
-                    <input type="email" id="correo" name="correo"
-                           class="etivertical" required>
-
-                    <label for="passwordActual">Contraseña actual:</label>
-                    <input type="password" id="passwordActual"
-                           name="passwordActual" class="etipass" required>
-
-                    <label for="passwordNueva">Nueva contraseña:</label>
-                    <input type="password" id="passwordNueva"
-                           name="passwordNueva" class="etipass" required>
-
-                    <label for="passwordNueva2">Repetir nueva contraseña:</label>
-                    <input type="password" id="passwordNueva2"
-                           name="passwordNueva2" class="etipass" required>
-
-                    <button class="botonRegistrarse" type="submit">
-                        Actualizar
-                    </button>
-                </form>
+    <div class="contenedor-perfil">
+        <section class="productos-comprados perfil-panel">
+            <div class="panel-heading">
+                <span class="panel-kicker">Compras activas</span>
+                <h2>Productos comprados</h2>
+                <p>Accede a tus materiales digitales desde este panel.</p>
             </div>
-        </div>
 
-        <!-- Eliminar usuario -->
-        <div class="formularios">
-            <div class="form">
-                <h1><b>Eliminar Usuario</b></h1>
+            <ul id="productosComprados" class="purchase-list">
 
-                <div th:if="${errorEliminar != null}">
-                    <p style="color:red;" th:text="${errorEliminar}"></p>
+		        <li th:if="${comprasRealizadas == null or #lists.isEmpty(comprasRealizadas)}"
+		            class="empty-message">
+		            No has comprado ningún producto aún.
+		        </li>
+
+		        <li th:each="compra, iterStat : ${comprasRealizadas}" class="purchase-item">
+		            <div>
+		                <span class="purchase-index" th:text="${iterStat.count}"></span>
+                        <h3 th:text="${compra.nombre}">Nombre del producto</h3>
+                        <p th:text="${compra.descripcion}">Descripción del producto</p>
+		            </div>
+		            <a class="journey-link purchase-link"
+                       th:href="@{/descargar/{productoId}(productoId=${compra.productoId}, paymentIntentId=${compra.paymentIntentId})}">
+		                Descargar
+		            </a>
+		        </li>
+
+		    </ul>
+
+        </section>
+
+        <div class="formularios-contenedor">
+
+            <section class="formularios perfil-panel">
+                <div class="form profile-form-card">
+                    <div class="panel-heading">
+                        <span class="panel-kicker">Cuenta</span>
+                        <h2>Modificar usuario</h2>
+                        <p>Actualiza tu nombre, correo y contraseña con tus credenciales actuales.</p>
+                    </div>
+
+                    <div th:if="${mensaje != null}"
+                         class="alert alert-success alert-pequeno">
+                        <p th:text="${mensaje}"></p>
+                    </div>
+
+                    <div th:if="${errorModificar != null}"
+                         class="alert alert-danger alert-pequeno">
+                        <p th:text="${errorModificar}"></p>
+                    </div>
+
+                    <form th:action="@{/modificar}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                        <label for="usernameModificar">Nuevo nombre de usuario</label>
+                        <input type="text" id="usernameModificar" name="username"
+                               class="etivertical" th:value="${usuarioActual.username}" required>
+
+                        <label for="correo">Nuevo correo</label>
+                        <input type="email" id="correo" name="correo"
+                               class="etivertical" th:value="${usuarioActual.correo}" required>
+
+                        <label for="passwordActual">Contraseña actual</label>
+                        <input type="password" id="passwordActual"
+                               name="passwordActual" class="etipass" required>
+
+                        <label for="passwordNueva">Nueva contraseña</label>
+                        <input type="password" id="passwordNueva"
+                               name="passwordNueva" class="etipass" required>
+
+                        <label for="passwordNueva2">Repetir nueva contraseña</label>
+                        <input type="password" id="passwordNueva2"
+                               name="passwordNueva2" class="etipass" required>
+
+                        <button class="botonRegistrarse" type="submit">
+                            Actualizar cuenta
+                        </button>
+                    </form>
                 </div>
+            </section>
 
-                <div th:if="${mensajeEliminacion != null}"
-                     class="alert alert-success alert-pequeno">
-                    <p th:text="${mensajeEliminacion}"></p>
+            <section class="formularios perfil-panel">
+                <div class="form profile-form-card profile-form-card--danger">
+                    <div class="panel-heading">
+                        <span class="panel-kicker">Zona sensible</span>
+                        <h2>Eliminar usuario</h2>
+                        <p>Esta acción elimina tu acceso. Confirma tus credenciales antes de continuar.</p>
+                    </div>
+
+                    <div th:if="${errorEliminar != null}"
+                         class="alert alert-danger alert-pequeno">
+                        <p th:text="${errorEliminar}"></p>
+                    </div>
+
+                    <div th:if="${mensajeEliminacion != null}"
+                         class="alert alert-success alert-pequeno">
+                        <p th:text="${mensajeEliminacion}"></p>
+                    </div>
+
+                    <form th:action="@{/eliminar}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                        <label for="usernameEliminar">Nombre de usuario</label>
+                        <input type="text" id="usernameEliminar"
+                               name="username" class="etivertical" th:value="${usuarioActual.username}" readonly required>
+
+                        <label for="contrasenaIngresada">Contraseña</label>
+                        <input type="password" id="contrasenaIngresada"
+                               name="contrasenaIngresada" class="etipass" required>
+
+                        <button class="botonEliminar" type="submit">
+                            Eliminar usuario
+                        </button>
+                    </form>
                 </div>
-
-                <form th:action="@{/eliminar}" method="post">
-
-                    <label for="usernameEliminar">Nombre de usuario:</label>
-                    <input type="text" id="usernameEliminar"
-                           name="username" class="etivertical" required>
-
-                    <label for="contrasenaIngresada">Contraseña:</label>
-                    <input type="password" id="contrasenaIngresada"
-                           name="contrasenaIngresada" class="etipass" required>
-
-                    <button class="botonEliminar" type="submit">
-                        Eliminar usuario
-                    </button>
-                </form>
-            </div>
+            </section>
         </div>
-
     </div>
-</div>
+
+</section>
 
 <video class="video-container" id="video-bg" muted autoplay loop>
     <source th:src="@{/imagenes/espacio.mp4}" type="video/mp4">

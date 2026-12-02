@@ -49,6 +49,8 @@ xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 	      enctype="multipart/form-data"
 	      class="panel-form">
 	
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+	
 	    <h2>Crear Producto</h2>
 	    
 	    <p th:if="${param.errorSize}" class="error">

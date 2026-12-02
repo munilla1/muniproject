@@ -1,61 +1,122 @@
+.perfil-shell {
+    margin-top: 1.6rem;
+}
 
+.perfil-hero {
+    margin-bottom: 1.15rem;
+}
 
 .contenedor-perfil {
     display: grid;
-    grid-template-columns: 2fr 2fr;  /* primera columna ocupa el doble */
-    gap: 30px;
-    padding: 20px;
+    grid-template-columns: minmax(320px, 1.05fr) minmax(380px, 1.35fr);
+    gap: 1.1rem;
     align-items: start;
 }
 
+.perfil-panel {
+    border-radius: 24px;
+}
+
+.panel-heading {
+    margin-bottom: 1rem;
+}
+
+.panel-kicker {
+    display: inline-block;
+    margin-bottom: .55rem;
+    padding: .3rem .7rem;
+    border-radius: 999px;
+    background: rgba(255, 197, 95, 0.16);
+    color: #ffd57f;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.panel-heading h2 {
+    margin: 0 0 .35rem;
+    color: #fff2cf;
+    font-family: "Orbitron", sans-serif;
+    font-size: 1.35rem;
+}
+
+.panel-heading p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.84);
+    line-height: 1.55;
+}
+
 .productos-comprados {
-    background: #fbf2e7;              /* mismo color que los formularios */
-    padding: 20px 25px;               /* espacio interno */
-    border-radius: 14px;              /* esquinas redondeadas */
-    box-shadow: 0 12px 24px rgba(0,0,0,.25);  /* misma sombra */
-    color: #000;
-    width: 80%;
-    height: auto;
-    max-height: none;
-    overflow: visible;
+    padding: 1.15rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 204, 109, 0.18);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
 }
 
-.productos-comprados h1 {
-	color: #f5750c;
-    font-size: 34px;
-    margin-bottom: 10px;
-    font-weight: 700;
-    border-bottom: 1px solid #000;
-}
-
-.productos-comprados h2 {
-    font-size: 20px;
-    margin-bottom: 12px;
-    font-weight: 600;
-}
-
-.productos-comprados ul {
+.purchase-list {
     padding: 0;
     margin: 0;
     list-style: none;
+    display: grid;
+    gap: .9rem;
 }
 
-.productos-comprados li.empty-message {
-    background: #000040;
-    padding: 12px;
-    border-radius: 10px;
-    color: white;
-    font-weight: 500;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+.purchase-item,
+.empty-message {
+    border-radius: 18px;
+    border: 1px solid rgba(255, 207, 121, 0.2);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 178, 52, 0.08));
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.16);
 }
 
+.purchase-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+}
 
-/* 🎯 FORMULARIOS */
+.purchase-index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    margin-bottom: .65rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ffb948, #ff7b2e);
+    color: #1b1207;
+    font-weight: 800;
+}
+
+.purchase-item h3 {
+    margin: 0 0 .3rem;
+    color: #fff1cf;
+    font-size: 1.05rem;
+}
+
+.purchase-item p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.84);
+    line-height: 1.5;
+}
+
+.purchase-link {
+    min-width: 150px;
+}
+
+.empty-message {
+    padding: 1rem;
+    color: #fff;
+    font-weight: 600;
+}
+
 .formularios-contenedor {
     display: grid;
-    gap: 10px;           /* separación entre los formularios */
-	grid-template-columns: 1fr 1fr;
-    margin-top: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
     width: 100%;
 }
 
@@ -63,80 +124,107 @@
     width: 100%;
 }
 
-.form {
-    box-shadow: 0px 4px 8px #fbf2e7;
-    background: #fbf2e7;
-    padding: 20px;
-    border-radius: 8px;
-    box-sizing: border-box;
+.profile-form-card {
+    padding: 1.15rem;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 204, 109, 0.18);
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
 }
 
-.form h1 {
-    margin-bottom: 20px;
-    font-size: 1.5em;
-    color: #000000;
-    border-bottom: 1px solid #000;
+.profile-form-card--danger {
+    background: linear-gradient(160deg, rgba(170, 32, 32, 0.26), rgba(255, 255, 255, 0.05));
+    border-color: rgba(255, 122, 122, 0.22);
 }
 
 .form label {
     display: block;
-    margin-bottom: 5px;
-    font-weight: bold;
+    margin-bottom: .4rem;
+    color: #fff5dc;
+    font-weight: 700;
 }
 
 .form input[type="text"],
 .form input[type="password"],
-.form input[type="email"]{
+.form input[type="email"] {
     width: 100%;
-    padding: 3px;
-    margin-bottom: 8px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
+    min-height: 46px;
+    padding: .7rem .85rem;
+    margin-bottom: .9rem;
+    border: 1px solid rgba(255, 190, 86, 0.36);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.96);
+    color: #1b1b1b;
 }
 
-/* BOTONES */
+.form input[readonly] {
+    background: rgba(255, 245, 220, 0.95);
+}
+
+.form input:focus {
+    outline: none;
+    border-color: #ffb84a;
+    box-shadow: 0 0 0 .2rem rgba(255, 184, 74, 0.18);
+}
+
 button.botonRegistrarse,
 button.botonEliminar {
     width: 100%;
-    margin-top: 4px;
-    padding: 8px;
+    margin-top: .2rem;
+    padding: .85rem 1rem;
     border: none;
-    border-radius: 4px;
-    color: white;
-    font-size: 1em;
+    border-radius: 999px;
+    color: #fff;
+    font-size: .98rem;
+    font-weight: 700;
     cursor: pointer;
+    transition: filter .2s ease, transform .2s ease;
 }
 
 button.botonRegistrarse {
-    background-color: #007bff;
+    background: linear-gradient(135deg, #ffb948, #ff7b2e);
+    color: #1b1207;
 }
 
-button.botonRegistrarse:hover {
-    background-color: #0056b3;
+button.botonRegistrarse:hover,
+button.botonEliminar:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
 }
 
 button.botonEliminar {
-    background-color: #ff8080;
+    background: linear-gradient(135deg, #ff7c7c, #cb3030);
 }
 
-button.botonEliminar:hover {
-    background-color: #ff4d4d;
+.alert-pequeno {
+    height: auto;
+    max-width: none;
+    margin: 0 0 1rem;
 }
 
-/* 📱🔥 RESPONSIVE MOVIL */
-@media (max-width: 768px) {
+@media (max-width: 991px) {
+    .contenedor-perfil,
+    .formularios-contenedor {
+        grid-template-columns: 1fr;
+    }
 
-    .contenedor-perfil {
-        grid-template-columns: 1fr;  /* una columna */
+    .purchase-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .purchase-link {
+        width: 100%;
     }
 }
 
-/* 📱 EXTRA: móviles muy pequeños */
-@media (max-width: 480px) {
-    .productos-comprados h1 {
-        font-size: 20px;
+@media (max-width: 580px) {
+    .productos-comprados,
+    .profile-form-card {
+        padding: .95rem;
     }
-    .productos-comprados h2 {
-        font-size: 18px;
+
+    .panel-heading h2 {
+        font-size: 1.15rem;
     }
 }

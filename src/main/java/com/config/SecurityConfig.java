@@ -3,6 +3,7 @@ package com.config;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -31,6 +32,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/forgot-password", "/reset-password", "/registro-login", "/registro", "/guardar", "/css/**", "/js/**", "/imagenes/**", "/error").permitAll()
                         .requestMatchers("/perfil/**", "/checkout/**", "/pdfs/**").authenticated()
+                    .requestMatchers(HttpMethod.POST, "/agenda/**").hasRole("ADMIN")
+                    .requestMatchers(HttpMethod.GET, "/agenda/**").authenticated()
                         .requestMatchers("/admin/**", "/admin/productos/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )

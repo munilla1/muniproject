@@ -4,15 +4,23 @@ import com.DTOs.RegistroDTO;
 import com.DTOs.EliminarDTO;
 import com.DTOs.ModificarDTO;
 import com.model.Usuario;
+import com.model.Producto;
+import com.model.ValoracionInicial;
 import com.repository.ProductoRepository;
+import com.repository.ValoracionInicialRepository;
 import com.service.CustomUserDetails;
+import com.service.AzureBlobService;
 import com.service.UsuarioService;
 import jakarta.servlet.http.HttpSession;
 
+import java.net.URI;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.security.Principal;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -29,11 +37,18 @@ public class AuthController {
 
     private final UsuarioService usuarioService;
     private final ProductoRepository productoRepository;
+    private final ValoracionInicialRepository valoracionInicialRepository;
+    private final AzureBlobService azureBlobService;
 
     @Autowired
-    public AuthController(UsuarioService usuarioService, ProductoRepository productoRepository) {
+    public AuthController(UsuarioService usuarioService,
+                          ProductoRepository productoRepository,
+                          ValoracionInicialRepository valoracionInicialRepository,
+                          AzureBlobService azureBlobService) {
         this.usuarioService = usuarioService;
         this.productoRepository = productoRepository;
+        this.valoracionInicialRepository = valoracionInicialRepository;
+        this.azureBlobService = azureBlobService;
     }
 
     @GetMapping("/")
@@ -67,29 +82,106 @@ public class AuthController {
         // Esto es indispensable para que el formulario no cause error 500.
         model.addAttribute("registroDTO", new RegistroDTO());
 
-        return "registro";  // página pública
+        return "registro-login";  // página pública
     }
     
     @GetMapping("/infografias")
     public String verInfografias(HttpSession session, Model model) {
     	Object usuarioNombre = session.getAttribute("usuarioNombre");
         model.addAttribute("usuarioNombre", usuarioNombre);
-        model.addAttribute("productos", productoRepository.findAll());
+        List<Producto> productos = productoRepository.findAll().stream()
+                .map(this::construirProductoParaVista)
+                .collect(Collectors.toList());
+
+        model.addAttribute("productos", productos);
 
         return "infografias";
     }
 
+    private Producto construirProductoParaVista(Producto producto) {
+        Producto vista = new Producto();
+        vista.setId(producto.getId());
+        vista.setNombre(producto.getNombre());
+        vista.setDescripcion(producto.getDescripcion());
+        vista.setPrecio(producto.getPrecio());
+        vista.setDisponible(producto.isDisponible());
+
+        if (producto.getRutaArchivo() != null && !producto.getRutaArchivo().isBlank()) {
+            vista.setRutaArchivo(generarSasDesdeUrl(producto.getRutaArchivo()));
+        }
+
+        if (producto.getRutaImagen() != null && !producto.getRutaImagen().isBlank()) {
+            vista.setRutaImagen(generarSasVisualizacionDesdeUrl(producto.getRutaImagen()));
+        }
+
+        return vista;
+    }
+
+    private String generarSasDesdeUrl(String blobUrl) {
+        String containerName = obtenerNombreContenedor(blobUrl);
+        String fileName = obtenerNombreArchivo(blobUrl);
+
+        if (containerName == null || fileName == null) {
+            return blobUrl;
+        }
+
+        return azureBlobService.generarSasUrl(containerName, fileName, fileName);
+    }
+
+    private String generarSasVisualizacionDesdeUrl(String blobUrl) {
+        String containerName = obtenerNombreContenedor(blobUrl);
+        String fileName = obtenerNombreArchivo(blobUrl);
+
+        if (containerName == null || fileName == null) {
+            return blobUrl;
+        }
+
+        return azureBlobService.generarSasUrlVisualizacion(containerName, fileName);
+    }
+
+    private String obtenerNombreArchivo(String blobUrl) {
+        String path = URI.create(blobUrl).getPath();
+        int index = path.lastIndexOf('/');
+        if (index < 0 || index == path.length() - 1) {
+            return null;
+        }
+
+        String encodedName = path.substring(index + 1);
+        return URLDecoder.decode(encodedName, StandardCharsets.UTF_8);
+    }
+
+    private String obtenerNombreContenedor(String blobUrl) {
+        String path = URI.create(blobUrl).getPath();
+        if (path == null || path.isBlank()) {
+            return null;
+        }
+
+        String normalizado = path.startsWith("/") ? path.substring(1) : path;
+        int index = normalizado.indexOf('/');
+        if (index <= 0) {
+            return null;
+        }
+
+        return normalizado.substring(0, index);
+    }
+
     @PostMapping("/guardar")
     public String registerUser(@ModelAttribute RegistroDTO registroDTO, RedirectAttributes redirectAttributes, Model model) {
+        
+        System.out.println("ENTRA EN /GUARDAR");
+        
         try {
             usuarioService.registrar(registroDTO);
             redirectAttributes.addFlashAttribute("mensajeRegistro", "Usuario registrado exitosamente.");
             model.addAttribute("registroDTO", new RegistroDTO()); // Limpiar formulario
+            System.out.println("REGISTRO CORRECTO");
             return "redirect:/registro-login";
         } catch (RuntimeException e) {
             model.addAttribute("error", e.getMessage());
             model.addAttribute("registroDTO", registroDTO);
-            return "registro";
+            e.printStackTrace();
+            System.out.println("ERROR: " + e.getMessage());
+            return "registro-login";
         }
     }
     
@@ -98,6 +190,66 @@ public class AuthController {
         Object usuarioNombre = session.getAttribute("usuarioNombre");
         model.addAttribute("usuarioNombre", usuarioNombre);
         return "pagPrincipalJuego";
+    }
+
+    @GetMapping("/valoracion-inicial")
+    public String valoracionInicial(HttpSession session, Model model) {
+        model.addAttribute("usuarioNombre", session.getAttribute("usuarioNombre"));
+        return "valoracion-inicial";
+    }
+
+    @PostMapping("/valoracion-inicial")
+    public String procesarValoracionInicial(@RequestParam String nombre,
+                                           @RequestParam String lesion,
+                                           @RequestParam String fechaLesion,
+                                           @RequestParam String nivelDolor,
+                                           @RequestParam String deporte,
+                                           @RequestParam String objetivo,
+                                           @RequestParam(required = false) String observaciones,
+                                           HttpSession session,
+                                           Model model) {
+
+        ValoracionInicial valoracion = new ValoracionInicial();
+        valoracion.setNombre(nombre);
+        valoracion.setLesion(lesion);
+        valoracion.setFechaLesion(java.time.LocalDate.parse(fechaLesion));
+        valoracion.setNivelDolor(nivelDolor);
+        valoracion.setDeporte(deporte);
+        valoracion.setObjetivo(objetivo);
+        valoracion.setObservaciones(observaciones);
+
+        Object usuarioNombre = session.getAttribute("usuarioNombre");
+        if (usuarioNombre != null) {
+            Usuario usuario = usuarioService.findByUsername(usuarioNombre.toString());
+            valoracion.setUsuario(usuario);
+        }
+
+        valoracionInicialRepository.save(valoracion);
+
+        model.addAttribute("usuarioNombre", usuarioNombre);
+        model.addAttribute("nombre", nombre);
+        model.addAttribute("lesion", lesion);
+        model.addAttribute("fechaLesion", fechaLesion);
+        model.addAttribute("nivelDolor", nivelDolor);
+        model.addAttribute("deporte", deporte);
+        model.addAttribute("objetivo", objetivo);
+        model.addAttribute("observaciones", observaciones);
+        model.addAttribute("valoracionResumen",
+                "Valoración guardada correctamente. En esta fase se recomienda revisar dolor, tolerancia a la carga y objetivos de retorno antes de avanzar al plan por fases.");
+
+        return "valoracion-inicial";
+    }
+
+    @GetMapping("/plan-fases")
+    public String planFases(HttpSession session, Model model) {
+        model.addAttribute("usuarioNombre", session.getAttribute("usuarioNombre"));
+        return "plan-fases";
+    }
+
+    @GetMapping("/biblioteca-ejercicios")
+    public String bibliotecaEjercicios(HttpSession session, Model model) {
+        model.addAttribute("usuarioNombre", session.getAttribute("usuarioNombre"));
+        return "biblioteca-ejercicios";
     }
     
 	
@@ -221,7 +373,9 @@ public class AuthController {
     }
     
     @GetMapping("/admin/subir-producto")
-    public String subirProducto() {
+    public String subirProducto(HttpSession session, Model model) {
+        Object usuarioNombre = session.getAttribute("usuarioNombre");
+        model.addAttribute("usuarioNombre", usuarioNombre);
         return "admin/subir-producto";
     }
 

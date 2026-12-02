@@ -1,44 +1,62 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Checkout Form</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Checkout seguro</title>
     <script src="https://js.stripe.com/v3/"></script>
+    <!-- <link rel="stylesheet" th:href="@{/css/inicio.css}"> -->
     <link rel="stylesheet" th:href="@{/css/checkout.css}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
 <body>
 
-<div class="container">
-    <h1>Formulario de pago</h1>
+<video class="video-container" id="video-bg" muted autoplay loop>
+    <source th:src="@{/imagenes/espacio.mp4}" type="video/mp4">
+</video>
 
-    <!-- CSRF oculto -->
-    <input type="hidden" id="_csrf" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+<div class="auth-wrapper">
+    <div class="auth-content">
+        <div class="formularios">
+            <div class="form checkout-card">
+                <div class="auth-switch">
+                    <button class="active" type="button">Pago seguro</button>
+                </div>
 
-    <!-- ID del producto -->
-    <input type="hidden" id="productoId" th:value="${productoId}"/>
+                <div class="auth-form active">
+                    <h2><b>Formulario de pago</b> <span class="secure-badge">🔒</span></h2>
 
-    <label>Descripción:</label>
-    <input type="text" id="description" th:value="${descripcion}" placeholder="Introduce una descripción"/><br/>
+                    <input type="hidden" id="_csrf" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <input type="hidden" id="productoId" th:value="${productoId}"/>
 
-    <label>Moneda:</label>
-    <select id="currency">
-        <option th:each="currency : ${currencies}"
-                th:value="${currency.currencyCode}"
-                th:text="${currency.currencyCode}">
-        </option>
-    </select><br/>
+                    <div class="purchase-summary">
+                        <span class="purchase-summary-label">Producto seleccionado</span>
+                        <strong th:text="${nombreProducto}">Nombre del producto</strong>
+                        <span class="purchase-summary-price" th:text="${precio} + ' €'">0 €</span>
+                    </div>
 
-    <label>Email:</label>
-    <input type="email" id="email" placeholder="Introduce tu email" required/><br/>
+                    <div class="secure-note">
+                        <span>🔒 Pago cifrado con Stripe y acceso temporal por token SAS</span>
+                    </div>
 
-    <label>Información de la tarjeta:</label>
-    <div id="card-element"></div>
-    <div id="card-errors" role="alert" style="color: red;"></div><br/>
+                    <label>Email:</label>
+                    <input type="email" id="email" placeholder="Introduce tu email" required/>
 
-    <button class="custom-button" id="pay-btn">Pagar</button>
+                    <label>Información de la tarjeta:</label>
+                    <div class="field-shell">
+                        <div id="card-element"></div>
+                    </div>
+                    <div id="card-errors" role="alert"></div>
+
+                    <button class="botonInicio custom-button" id="pay-btn">Pagar</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
-    // ✔ Stripe publica viene del backend
     const stripe = Stripe('[[${stripePublicKey}]]');
     const elements = stripe.elements();
     const cardElement = elements.create('card');
@@ -50,7 +68,6 @@
         const email = document.getElementById('email').value;
         const csrfToken = document.getElementById('_csrf').value;
 
-        // 🔹 Crear PaymentMethod
         const { paymentMethod, error } = await stripe.createPaymentMethod({
             type: 'card',
             card: cardElement,
@@ -62,9 +79,6 @@
             return;
         }
 
-        console.log("📤 Enviando pago con PaymentMethod:", paymentMethod.id);
-
-        // 🔹 Enviar datos al backend
         const response = await fetch('/checkout', {
             method: 'POST',
             headers: {
@@ -73,8 +87,6 @@
             },
             body: JSON.stringify({
                 productoId: document.getElementById('productoId').value,
-                description: document.getElementById('description').value,
-                currency: document.getElementById('currency').value,
                 email: email,
                 paymentMethodId: paymentMethod.id
             })

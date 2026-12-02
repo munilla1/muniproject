@@ -4,95 +4,158 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Destruction App</title>
-    <link rel="stylesheet" th:href="@{/css/reg_log.css}">
-    <link rel="stylesheet" th:href="@{/css/navbar.css}">
-    <link rel="stylesheet" th:href="@{/css/cssgrid.css}">
+    <link rel="stylesheet" th:href="@{/css/inicio.css}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
+
 <body>
-<header class="contenedor">
-    <img th:src="@{/imagenes/mus.png}" alt="Logo" class="logo">
-    
-    <div class="contcerrarsesion" th:if="${usuarioNombre != null}">
-        <div class="contMensaje">
-            <p>Usuario: <span class="usu" th:text="${usuarioNombre}">Nombre de usuario</span></p>
-        </div>
-        <div class="contDdboton">
-            <form th:action="@{/logout}" method="POST">
-                <button type="submit" id="ddboton2" class="btn btn-primary">Cerrar sesión</button>
-            </form>
-        </div>
-    </div>
-</header>
+
 
 <video class="video-container" id="video-bg" muted autoplay loop>
     <source th:src="@{/imagenes/espacio.mp4}" type="video/mp4">
 </video>
 
-<div class="formularios">
+<div class="auth-wrapper">
 
-	<img class="bienv" th:src="@{/imagenes/bie.png}">
-
-    <div class="form">
-        <h1><b>Iniciar sesión</b></h1>
-        <div th:if="${errorDeAcceso != null}">
-            <p style="color: red;" th:text="${errorDeAcceso}"></p>
-        </div>
-        
-        <div th:if="${mensaje != null}" class="contenedor-mensaje">
-	        <img class="telefono" th:src="@{/imagenes/palomita-correcto.png}">
-	        <p style="color: green;" th:text="${mensaje}"></p>
+	<div class="auth-content">
+		<div class="formularios">
+		  <div class="form">
+		
+		    <!-- 🔁 SWITCH -->
+		    <div class="auth-switch">
+		      <button id="btn-login" class="active">Iniciar sesión</button>
+		      <button id="btn-register">Registrarse</button>
+		    </div>
+		
+		    <!-- 🔐 LOGIN -->
+		    <div id="login-form" class="auth-form active">
+		
+		      <h2><b>Iniciar sesión</b></h2>
+		
+		      <div th:if="${errorDeAcceso != null}">
+		        <p style="color: red;" th:text="${errorDeAcceso}"></p>
+		      </div>
+		      
+		      <div th:if="${mensajeRegistro}" class="success">
+			      <p th:text="${mensajeRegistro}"></p>
+			  </div>
+		
+		      <form th:action="@{/login}" method="POST">
+		        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+		
+		        <label>Usuario:</label>
+		        <input type="text" name="username" required>
+		
+		        <label>Contraseña:</label>
+		        <input type="password" name="password" required>
+		
+		        <button class="botonInicio" type="submit">Entrar</button>
+		
+		        <h6><a th:href="@{/forgot-password}">Olvidé mi contraseña</a></h6>
+		      </form>
+		    </div>
+		
+		    <!-- 🆕 REGISTER -->
+		    <div id="register-form" class="auth-form">
+		
+		      <h2><b>Crear cuenta</b></h2>
+		      
+		      <!-- 🔴 ERROR REGISTRO -->
+			  <div th:if="${error}" class="error">
+				<p th:text="${error}"></p>
+			  </div>
+		
+		      <form th:action="@{/guardar}" method="POST" th:object="${registroDTO}">
+		      
+		      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+		
+		        <label>Usuario:</label>
+		        <input type="text" th:field="*{username}" required>
+		
+		        <label>Email:</label>
+		        <input type="email" th:field="*{correo}" required>
+		
+		        <label>Contraseña:</label>
+		        <input type="password" th:field="*{password}" required>
+		
+		        <button class="botonRegistrarse" type="submit">Registrarse</button>
+		      </form>
+		
+		    </div>
+		
+		  </div>
 		</div>
 		
-		<div th:if="${mensajeRegistro != null}" class="contenedor-mensaje">
-	        <img class="telefono" th:src="@{/imagenes/palomita-correcto.png}">
-	        <p style="color: green;" th:text="${mensajeRegistro}"></p>
+		<div class="container-botonJugar" th:if="${usuarioNombre != null}">
+		    <a class="botonJugar" th:href="@{/pagPrincipalJuego}">Entrar 🚀</a>
 		</div>
-
-        <form th:action="@{/login}" method="POST">
-        	<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-        
-            <label for="usernameLogin">Nombre de usuario:</label>
-            <input type="text" id="usernameLogin" name="username" required>
-
-            <label for="passwordLogin">Contraseña:</label>
-            <input type="password" id="passwordLogin" name="password" required>
-
-			<h5><a th:href="@{/registro}">Registrarse</a></h5>
-			<br>
-			<a th:href="@{/forgot-password}">Olvidé mi contraseña</a>
-
-            <button class="botonInicio" type="submit">Iniciar sesión</button>
-        </form>
-    </div>
-</div>
-
-<div class="container-botonJugar" th:if="${usuarioNombre != null}">
-    <a class="botonJugar" th:href="@{/pagPrincipalJuego}">Entrar 🚀</a>
-</div>
-
-<div class="info-contacto">
-    <img src="/imagenes/mus.png" class="logo-contacto" alt="Munirehab">
-
-    <div class="fila">
-        <img src="/imagenes/whats.png" class="icono" alt="WhatsApp">
-        <span>+34 604 94 49 97</span>
-    </div>
-
-    <div class="fila">
-        <img src="/imagenes/inst.png" class="icono" alt="Instagram">
-        <a href="https://www.instagram.com/muni.rehab" target="_blank">@muni.rehab</a>
-    </div>
-    <div class="fila">
-        <img src="/imagenes/you.png" class="icono" alt="Youtube">
-        <a href="https://www.youtube.com/channel/UCcot8aFtx1dh6LWzxnfVhuA" target="_blank">@muni.rehab98</a>
-    </div>
+		
+		<div class="info-premium">
+		    <div class="premium-box">
+			  <div class="premium-header">
+			    
+			    <span>MUNIREHAB</span>
+			  </div>
+			
+			  <h3>Hazte Premium 🚀</h3>
+			
+			  <p class="premium-text">
+			    Accede a todo el contenido exclusivo y lleva tu progreso al siguiente nivel.
+			  </p>
+			
+			  <ul class="premium-benefits">
+			    <li>✔ Rutinas completas</li>
+			    <li>✔ Seguimiento personalizado</li>
+			    <li>✔ Contenido exclusivo</li>
+			  </ul>
+			
+			  <a class="premium-btn" th:href="@{/planes}">
+				<span>Desbloquear ahora</span>
+				<span class="icon">🔒</span>
+			  </a>
+			</div>
+		</div>
+	</div>
 </div>
 
 <div class="pie-pagina">
-    <h3 class="pie">Esta es una web creada por A.Munilla. 2023-2024</h3>
+    <h7 class="pie">Esta es una web creada por A.Munilla. 2023-2024</h7>
 </div>
+
+<script>
+	const loginBtn = document.getElementById("btn-login");
+	const registerBtn = document.getElementById("btn-register");
+	
+	const loginForm = document.getElementById("login-form");
+	const registerForm = document.getElementById("register-form");
+	
+	// 👉 Mostrar login
+	loginBtn.onclick = () => {
+	  loginForm.classList.add("active");
+	  registerForm.classList.remove("active");
+	
+	  loginBtn.classList.add("active");
+	  registerBtn.classList.remove("active");
+	};
+	
+	// 👉 Mostrar registro
+	registerBtn.onclick = () => {
+	  registerForm.classList.add("active");
+	  loginForm.classList.remove("active");
+	
+	  registerBtn.classList.add("active");
+	  loginBtn.classList.remove("active");
+	};
+</script>
+
+<script th:inline="javascript">
+    const showRegister = /*[[${showRegister}]]*/ false;
+
+    if (showRegister) {
+        document.getElementById("btn-register").click();
+    }
+</script>
 
 </body>
 </html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Agenda de tareas</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/pp.css}">
+    <link rel="stylesheet" th:href="@{/css/cssgrid.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<script src="/js/session.js"></script>
+
+<header class="contenedor">
+    <img th:src="@{/imagenes/mus.png}" alt="Logo" class="logo">
+    <nav class="menu">
+        <ul>
+            <li><a th:href="@{/pagPrincipalJuego}">Inicio</a></li>
+            <li><a th:href="@{/infografias}">Infografias</a></li>
+            <li style="color:white;">|</li>
+            <li><a th:href="@{/perfil}">Perfil</a></li>
+            <li sec:authorize="hasRole('ADMIN')">
+			    <a href="/admin/subir-producto">Subir producto</a>
+			</li>
+            <li sec:authorize="hasRole('ADMIN')">
+			    <a href="/agenda">Agenda</a>
+			</li>
+        </ul>
+    </nav>
+    <div class="contcerrarsesion">
+        <div class="contMensaje"><p>Usuario: <span class="usu" th:text="${usuarioNombre}">Nombre de usuario</span></p></div>
+        <div class="contDdboton">
+            <form th:action="@{/logout}" method="POST">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit" id="ddboton2" class="btn btn-primary">Cerrar sesión</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<section class="page-shell">
+    <div class="page-hero">
+        <span class="page-chip">Agenda</span>
+        <h1>Planificador de tareas para alumnos</h1>
+        <p>Consulta tareas por día, semana o mes, y filtra por correo del alumno.</p>
+    </div>
+
+    <div th:if="${mensajeExito != null}" class="alert alert-success" th:text="${mensajeExito}"></div>
+
+    <form class="agenda-filters" th:action="@{/agenda}" method="get">
+        <div class="agenda-filter-grid">
+            <div>
+                <label class="form-label">Vista</label>
+                <select class="form-select" name="view">
+                    <option value="day" th:selected="${view == 'day'}">Día</option>
+                    <option value="week" th:selected="${view == 'week'}">Semana</option>
+                    <option value="month" th:selected="${view == 'month'}">Mes</option>
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Fecha base</label>
+                <input class="form-control" type="date" name="date" th:value="${selectedDate}">
+            </div>
+            <div>
+                <label class="form-label">Correo alumno</label>
+                <input class="form-control" type="email" name="alumno" th:value="${alumno}" placeholder="alumno@correo.com">
+            </div>
+            <div class="agenda-filter-actions">
+                <button class="journey-link" type="submit">Filtrar</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="agenda-actions" sec:authorize="hasRole('ADMIN')">
+        <a class="journey-link" th:href="@{/agenda/nueva}">Nueva tarea</a>
+    </div>
+
+    <div class="agenda-table-wrap">
+        <table class="agenda-table">
+            <thead>
+            <tr>
+                <th>Título</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Alumno</th>
+                <th>Profesor</th>
+                <th>Recordatorio</th>
+                <th sec:authorize="hasRole('ADMIN')">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${tareas == null or #lists.isEmpty(tareas)}">
+                <td colspan="7">No hay tareas para los filtros seleccionados.</td>
+            </tr>
+            <tr th:each="tarea : ${tareas}">
+                <td>
+                    <strong th:text="${tarea.titulo}">Título</strong>
+                    <div class="agenda-desc" th:text="${tarea.descripcion}">Descripción</div>
+                </td>
+                <td th:text="${tarea.fecha}">2026-01-01</td>
+                <td th:text="${tarea.hora}">10:00</td>
+                <td th:text="${tarea.correoAlumno}">alumno@mail.com</td>
+                <td th:text="${tarea.correoProfesor}">profe@mail.com</td>
+                <td th:text="${tarea.reminderSentAt != null ? 'Enviado' : 'Pendiente'}">Pendiente</td>
+                <td sec:authorize="hasRole('ADMIN')">
+                    <a class="agenda-link" th:href="@{/agenda/{id}/editar(id=${tarea.id})}">Editar</a>
+                    <form th:action="@{/agenda/{id}/eliminar(id=${tarea.id})}" method="post" class="agenda-inline-form" onsubmit="return confirm('¿Seguro que quieres eliminar esta tarea?');">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <button type="submit" class="agenda-delete">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<video class="video-container" id="video-bg" muted autoplay loop>
+    <source th:src="@{/imagenes/espacio.mp4}" type="video/mp4">
+</video>
+</body>
+</html>

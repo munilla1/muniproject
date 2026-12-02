@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Biblioteca de ejercicios</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/pp.css}">
+    <link rel="stylesheet" th:href="@{/css/cssgrid.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<header class="contenedor">
+    <img th:src="@{/imagenes/mus.png}" alt="Logo" class="logo">
+    <nav class="menu">
+        <ul>
+            <li><a th:href="@{/pagPrincipalJuego}">Inicio</a></li>
+            <li><a th:href="@{/valoracion-inicial}">Valoración</a></li>
+            <li><a th:href="@{/plan-fases}">Fases</a></li>
+            <li><a th:href="@{/biblioteca-ejercicios}">Ejercicios</a></li>
+        </ul>
+    </nav>
+    <div class="contcerrarsesion">
+        <div class="contMensaje"><p>Usuario: <span class="usu" th:text="${usuarioNombre}">Nombre de usuario</span></p></div>
+        <div class="contDdboton">
+            <form th:action="@{/logout}" method="POST">
+                <button type="submit" id="ddboton2" class="btn btn-primary">Cerrar sesión</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<section class="page-shell">
+    <div class="page-hero">
+        <span class="page-chip">3. Biblioteca de ejercicios</span>
+        <h1>Ejercicios guiados para cada momento de la readaptación</h1>
+        <p>Un catálogo base para enseñar el trabajo diario de forma clara, progresiva y fácil de seguir.</p>
+    </div>
+
+    <div class="exercise-grid">
+        <article class="exercise-card">
+            <span class="exercise-tag">Movilidad</span>
+            <h2>Movilidad de tobillo y cadera</h2>
+            <p>Útil al inicio para ganar rango de movimiento y preparar tejidos antes de cargar más.</p>
+            <ul>
+                <li>2-3 series</li>
+                <li>8-12 repeticiones</li>
+                <li>Control sin dolor agudo</li>
+            </ul>
+        </article>
+
+        <article class="exercise-card">
+            <span class="exercise-tag">Fuerza</span>
+            <h2>Sentadilla asistida</h2>
+            <p>Permite trabajar cuádriceps y glúteo con control técnico y progresión segura.</p>
+            <ul>
+                <li>3 series</li>
+                <li>6-10 repeticiones</li>
+                <li>Espalda neutra y rodilla estable</li>
+            </ul>
+        </article>
+
+        <article class="exercise-card">
+            <span class="exercise-tag">Estabilidad</span>
+            <h2>Apoyo unilateral</h2>
+            <p>Mejora el equilibrio, la propiocepción y la confianza sobre la pierna lesionada.</p>
+            <ul>
+                <li>3 series</li>
+                <li>20-30 segundos</li>
+                <li>Buscar control y no velocidad</li>
+            </ul>
+        </article>
+
+        <article class="exercise-card exercise-card--accent">
+            <span class="exercise-tag">Potencia</span>
+            <h2>Saltos y aterrizajes</h2>
+            <p>Ejercicios previos al retorno al deporte para transferir fuerza a gestos más explosivos.</p>
+            <ul>
+                <li>3-4 series</li>
+                <li>5-8 repeticiones</li>
+                <li>Aterrizaje suave y simétrico</li>
+            </ul>
+        </article>
+    </div>
+</section>
+
+<video class="video-container" id="video-bg" muted autoplay loop>
+    <source th:src="@{/imagenes/espacio.mp4}" type="video/mp4">
+</video>
+</body>
+</html>

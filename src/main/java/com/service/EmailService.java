@@ -10,6 +10,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestTemplate;
 
 @Service
@@ -22,6 +23,12 @@ public class EmailService {
     @Value("${BREVO_API_KEY}")
     private String apiKey;
 
+    @Value("${email.sender.name:Munirehab}")
+    private String senderName;
+
+    @Value("${email.sender.address:no-reply@munirehab.eu}")
+    private String senderAddress;
+
     public void enviarCorreo(String destino, String asunto, String htmlContenido) {
 
         try {
@@ -31,8 +38,8 @@ public class EmailService {
             Map<String, Object> body = new HashMap<>();
 
             body.put("sender", Map.of(
-                    "name", "Munirehab",
-                    "email", "no-reply@munirehab.eu"   // puedes usar cualquier email verificado
+                    "name", senderName,
+                    "email", senderAddress
             ));
 
             body.put("to", List.of(
@@ -55,9 +62,15 @@ public class EmailService {
             System.out.println(">>> CORREO ENVIADO CORRECTAMENTE (Brevo API)");
             System.out.println("Respuesta Brevo: " + response.getBody());
 
+        } catch (HttpStatusCodeException e) {
+            System.out.println(">>> ERROR AL ENVIAR CORREO (Brevo API)");
+            System.out.println("Status: " + e.getStatusCode());
+            System.out.println("Body: " + e.getResponseBodyAsString());
+            throw new IllegalStateException("No se pudo enviar el correo. Revisa API key y remitente verificado en Brevo.", e);
         } catch (Exception e) {
             System.out.println(">>> ERROR AL ENVIAR CORREO (Brevo API)");
             e.printStackTrace();
+            throw new IllegalStateException("No se pudo enviar el correo por un error inesperado.", e);
         }
     }
 }
