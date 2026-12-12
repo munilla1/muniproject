@@ -3,6 +3,7 @@ package com.model;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -32,8 +33,10 @@ public class PaymentEntity {
     private String status;
     private String stripeEmail;
     private String stripeToken;
-    private String paymentIntentId;
     private LocalDateTime createdAt;
+
+    @Column(name = "payment_intent_id", unique = true, nullable = false)
+    private String paymentIntentId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id") // nombre de la columna FK en la tabla payments

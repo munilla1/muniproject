@@ -56,50 +56,234 @@
     </div>
 </div>
 
-<script>
-    const stripe = Stripe('[[${stripePublicKey}]]');
+<script th:inline="javascript">
+
+    const stripePublicKey = /*[[${stripePublicKey}]]*/ '';
+
+    const payButton = document.getElementById("pay-btn");
+    const errorContainer = document.getElementById("card-errors");
+
+    payButton.disabled = true;
+
+    if (!stripePublicKey || !stripePublicKey.startsWith("pk_")) {
+        errorContainer.textContent =
+            "No se ha configurado correctamente Stripe.";
+        throw new Error("Clave pública de Stripe inválida.");
+    }
+
+    if (typeof Stripe === "undefined") {
+        errorContainer.textContent =
+            "No se ha podido cargar Stripe.";
+        throw new Error("Stripe.js no disponible.");
+    }
+
+    const stripe = Stripe(stripePublicKey, {
+        locale: 'es'
+    });
+
     const elements = stripe.elements();
-    const cardElement = elements.create('card');
+
+    // Estilos adaptados a tu diseño oscuro y dorado
+    const style = {
+        base: {
+            color: '#ffffff',
+            iconColor: '#ffcf71',
+            fontFamily: 'Arial, sans-serif',
+            fontSize: '16px',
+            fontWeight: '400',
+            lineHeight: '24px',
+
+            '::placeholder': {
+                color: '#bcbcbc'
+            },
+
+            ':-webkit-autofill': {
+                color: '#ffffff'
+            }
+        },
+
+        invalid: {
+            color: '#ff8a8a',
+            iconColor: '#ff8a8a'
+        }
+    };
+
+    // Crear los campos de tarjeta
+    const cardElement = elements.create('card', {
+        style: style,
+        hidePostalCode: true
+    });
+
+    // Comprobar que Stripe ha cargado
+    cardElement.on('ready', function() {
+        console.log("Stripe cargado correctamente");
+        payButton.disabled = false;
+    });
+
+    // Mostrar errores de la tarjeta
+    cardElement.on('change', function(event) {
+        errorContainer.textContent = event.error
+            ? event.error.message
+            : '';
+    });
+
+    // Insertar el formulario de Stripe
     cardElement.mount('#card-element');
 
-    document.getElementById("pay-btn").addEventListener("click", async (event) => {
+    // Procesar el pago
+    payButton.addEventListener("click", async (event) => {
+
         event.preventDefault();
 
-        const email = document.getElementById('email').value;
-        const csrfToken = document.getElementById('_csrf').value;
+        const emailInput = document.getElementById("email");
+        const email = emailInput.value.trim();
+        const csrfToken = document.getElementById("_csrf").value;
+        const productoId = document.getElementById("productoId").value;
 
-        const { paymentMethod, error } = await stripe.createPaymentMethod({
-            type: 'card',
-            card: cardElement,
-            billing_details: { email: email }
-        });
+        errorContainer.textContent = "";
 
-        if (error) {
-            document.getElementById('card-errors').textContent = error.message;
+        if (!emailInput.reportValidity()) {
             return;
         }
 
-        const response = await fetch('/checkout', {
-            method: 'POST',
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRF-TOKEN": csrfToken
-            },
-            body: JSON.stringify({
-                productoId: document.getElementById('productoId').value,
-                email: email,
-                paymentMethodId: paymentMethod.id
-            })
-        });
+        payButton.disabled = true;
+        payButton.textContent = "Procesando pago...";
 
-        const result = await response.json();
+        try {
 
-        if (result.success) {
-            window.location.href = "/result?paymentId=" + result.paymentId;
-        } else {
-            alert("Error: " + result.message);
+            const { paymentMethod, error } =
+                await stripe.createPaymentMethod({
+                    type: 'card',
+                    card: cardElement,
+                    billing_details: {
+                        email: email
+                    }
+                });
+
+            if (error) {
+                errorContainer.textContent = error.message;
+                return;
+            }
+
+            const response = await fetch('/checkout', {
+                method: 'POST',
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": csrfToken
+                },
+                body: JSON.stringify({
+                    productoId: productoId,
+                    email: email,
+                    paymentMethodId: paymentMethod.id
+                })
+            });
+
+            const result = await response.json();
+
+            const resultUrl = /*[[@{/result}]]*/ '/result';
+
+            // Comprobar errores del servidor
+            if (!response.ok) {
+
+                errorContainer.textContent =
+                    result.message || "Error al procesar el pago.";
+
+                return;
+            }
+
+            // AUTORIZACIÓN BANCARIA 3D SECURE
+            if (result.requiresAction) {
+
+                payButton.textContent = "Esperando autorización bancaria...";
+
+                const { error, paymentIntent } =
+                    await stripe.confirmCardPayment(
+                        result.clientSecret
+                    );
+
+                // Autorización rechazada o cancelada
+                if (error) {
+
+                    errorContainer.textContent =
+                        error.message ||
+                        "La autorización bancaria no se ha completado.";
+
+                    return;
+                }
+
+                // Pago autorizado correctamente
+                if (paymentIntent.status === "succeeded") {
+
+                    payButton.textContent = "Pago autorizado";
+
+                    window.location.href =
+                        resultUrl + "?paymentId=" +
+                        encodeURIComponent(paymentIntent.id);
+
+                    return;
+                }
+
+                // Pago pendiente de confirmación
+                if (paymentIntent.status === "processing") {
+
+                    payButton.textContent = "Verificando pago...";
+
+                    window.location.href =
+                        resultUrl + "?paymentId=" +
+                        encodeURIComponent(paymentIntent.id);
+
+                    return;
+                }
+
+                errorContainer.textContent =
+                    "El pago todavía no se ha completado.";
+
+                return;
+            }
+
+            // PAGO DIRECTO SIN AUTORIZACIÓN ADICIONAL
+            if (result.success) {
+
+                payButton.textContent = "Pago realizado correctamente";
+
+                window.location.href =
+                    resultUrl + "?paymentId=" +
+                    encodeURIComponent(result.paymentId);
+
+                return;
+            }
+
+            // PAGO EN PROCESAMIENTO
+            if (result.processing) {
+
+                payButton.textContent = "Verificando pago...";
+
+                window.location.href =
+                    resultUrl + "?paymentId=" +
+                    encodeURIComponent(result.paymentId);
+
+                return;
+            }
+
+            // Otros errores
+            errorContainer.textContent =
+                result.message || "No se pudo completar el pago.";
+
+        } catch (error) {
+
+            console.error("Error al procesar el pago:", error);
+
+            errorContainer.textContent =
+                "No se pudo verificar el pago. Comprueba su estado antes de reintentar.";
+
+        } finally {
+
+            payButton.disabled = false;
+            payButton.textContent = "Pagar";
+
         }
     });
+
 </script>
 
 </body>

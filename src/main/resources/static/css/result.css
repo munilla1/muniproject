@@ -163,3 +163,48 @@ h1 {
 .custom-button:active {
     transform: scale(0.98);
 }
+
+/* ==========================================
+   ESTADOS DEL PAGO
+========================================== */
+
+/* Pago confirmado */
+
+.result-card .secure-pill.payment-success {
+    background: rgba(46, 204, 113, 0.15);
+    border: 1px solid rgba(46, 204, 113, 0.5);
+    color: #71edaa;
+    box-shadow: 0 0 16px rgba(46, 204, 113, 0.12);
+}
+
+/* Pago pendiente */
+
+.result-card .secure-pill.payment-pending {
+    background: rgba(255, 190, 69, 0.15);
+    border: 1px solid rgba(255, 190, 69, 0.5);
+    color: #ffcf71;
+    box-shadow: 0 0 16px rgba(255, 190, 69, 0.12);
+}
+
+/* Pago rechazado o error */
+
+.result-card .secure-pill.payment-error {
+    background: rgba(255, 90, 90, 0.15);
+    border: 1px solid rgba(255, 90, 90, 0.5);
+    color: #ff9898;
+    box-shadow: 0 0 16px rgba(255, 90, 90, 0.12);
+}
+
+/* Indicador de procesamiento */
+
+.result-card .spinner-border {
+    width: 35px;
+    height: 35px;
+    margin: 14px auto;
+}
+
+/* Transiciones */
+
+.result-card .secure-pill {
+    transition: all 0.3s ease;
+}

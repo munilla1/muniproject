@@ -31,7 +31,7 @@ public class SecurityConfig {
         return http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/forgot-password", "/reset-password", "/registro-login", "/registro", "/guardar", "/css/**", "/js/**", "/imagenes/**", "/error").permitAll()
-                        .requestMatchers("/perfil/**", "/checkout/**", "/pdfs/**").authenticated()
+                        .requestMatchers("/perfil/**", "/checkout/**", "/result", "/descargar/**", "/pdfs/**").authenticated()
                     .requestMatchers(HttpMethod.POST, "/agenda/**").hasRole("ADMIN")
                     .requestMatchers(HttpMethod.GET, "/agenda/**").authenticated()
                         .requestMatchers("/admin/**", "/admin/productos/**").hasRole("ADMIN")
