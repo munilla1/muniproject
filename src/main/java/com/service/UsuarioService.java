@@ -10,6 +10,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.util.HtmlUtils;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import com.DTOs.RegistroDTO;
 import com.DTOs.EliminarDTO;
@@ -144,56 +146,211 @@ public class UsuarioService {
     
     public void enviarCorreoRecuperacion(String correo) {
 
-        System.out.println("baseUrl = " + baseUrl);
+        Optional<Usuario> usuarioOpt =
+                usuarioRepository.findByCorreo(correo.trim());
 
-        Optional<Usuario> usuarioOpt = usuarioRepository.findByCorreo(correo);
-
+        // Evitar revelar si el correo está registrado
         if (usuarioOpt.isEmpty()) {
-            // Simular tiempo de respuesta para evitar pistas
-            try { Thread.sleep(500); } catch (InterruptedException ignored) {}
-
-            System.out.println("Solicitud de recuperación (correo no registrado)");
             return;
         }
 
         Usuario usuario = usuarioOpt.get();
 
-        // 🔥 BORRAR TOKEN ANTERIOR (CLAVE)
+        // Eliminar el token anterior
         tokenRepository.findByUsuario(usuario)
-        .ifPresent(tokenRepository::delete);
-        
+                .ifPresent(tokenRepository::delete);
+
+        // Generar nuevo token
         String token = UUID.randomUUID().toString();
 
-        PasswordResetToken resetToken = PasswordResetToken.builder()
-                .token(token)
-                .usuario(usuario)
-                .expiresAt(LocalDateTime.now().plusMinutes(30))
-                .build();
+        PasswordResetToken resetToken =
+                PasswordResetToken.builder()
+                        .token(token)
+                        .usuario(usuario)
+                        .expiresAt(LocalDateTime.now().plusMinutes(30))
+                        .build();
 
         tokenRepository.save(resetToken);
 
-        String enlace = baseUrl + "/reset-password?token=" + token;
+        // Generar enlace de recuperación
+        String enlace = UriComponentsBuilder
+                .fromUriString(baseUrl.trim())
+                .pathSegment("reset-password")
+                .queryParam("token", "{token}")
+                .encode()
+                .buildAndExpand(token)
+                .toUriString();
 
-        // contenido del email en HTML
+        // Personalizar el correo
+        String nombreUsuario =
+                HtmlUtils.htmlEscape(usuario.getUsername());
+
+        String enlaceSeguro =
+                HtmlUtils.htmlEscape(enlace);
+
+        // Plantilla HTML MuniTech
         String html = """
-            <p>Hola,</p>
-            <p>Haz clic en el siguiente enlace para restablecer tu contraseña:</p>
-            <p><a href="%s">Restablecer contraseña</a></p>
-            <p>Si no solicitaste este cambio, ignora este mensaje.</p>
-        """.formatted(enlace);
+            <!DOCTYPE html>
+            <html lang="es">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport"
+                    content="width=device-width, initial-scale=1.0">
+                <title>Recuperación de contraseña</title>
+            </head>
 
-        try {
-            emailService.enviarCorreo(
-                    usuario.getCorreo(),
-                    "Recuperación de contraseña",
-                    html
-            );
-            System.out.println(">>> CORREO ENVIADO (BREVO API)");
+            <body style="margin:0;
+                        padding:30px 12px;
+                        background-color:#0b0b0f;
+                        font-family:Arial,sans-serif;">
 
-        } catch (Exception e) {
-            System.out.println(">>> ERROR AL ENVIAR CORREO (BREVO API)");
-            e.printStackTrace();
-        }
+                <div style="max-width:560px;
+                            margin:0 auto;
+                            background-color:#19191d;
+                            border:1px solid #59451f;
+                            border-radius:22px;
+                            padding:32px;">
+
+                    <!-- CABECERA -->
+                    <div style="text-align:center;
+                                margin-bottom:28px;">
+
+                        <h1 style="color:#ffbe45;
+                                font-size:30px;
+                                letter-spacing:2px;
+                                margin:0;">
+                            MuniTech
+                        </h1>
+
+                        <p style="color:#aaaaaa;
+                                font-size:13px;
+                                margin-top:8px;">
+                            Tecnología · Informática · Aprendizaje
+                        </p>
+
+                    </div>
+
+                    <div style="height:1px;
+                                background-color:#59451f;
+                                margin-bottom:28px;">
+                    </div>
+
+                    <!-- TÍTULO -->
+                    <h2 style="color:#ffffff;
+                            font-size:23px;
+                            text-align:center;
+                            margin-bottom:25px;">
+                        🔐 Recupera tu contraseña
+                    </h2>
+
+                    <!-- MENSAJE -->
+                    <p style="color:#e4e4e4;
+                            font-size:16px;
+                            line-height:1.7;">
+                        Hola, <strong style="color:#ffcf71;">%s</strong>.
+                    </p>
+
+                    <p style="color:#d0d0d0;
+                            font-size:15px;
+                            line-height:1.7;">
+
+                        Hemos recibido una solicitud para restablecer
+                        la contraseña de tu cuenta de MuniTech.
+
+                        Pulsa el siguiente botón para crear
+                        una nueva contraseña.
+
+                    </p>
+
+                    <!-- BOTÓN -->
+                    <div style="text-align:center;
+                                margin:32px 0;">
+
+                        <a href="%s"
+                        style="display:inline-block;
+                                background-color:#ffbe45;
+                                color:#111111;
+                                padding:16px 26px;
+                                border-radius:12px;
+                                text-decoration:none;
+                                font-size:16px;
+                                font-weight:bold;">
+
+                            Restablecer contraseña
+
+                        </a>
+
+                    </div>
+
+                    <!-- CADUCIDAD -->
+                    <div style="background-color:#302718;
+                                border:1px solid #70531e;
+                                border-radius:12px;
+                                padding:15px;
+                                text-align:center;">
+
+                        <p style="color:#ffcf71;
+                                font-size:14px;
+                                margin:0;">
+
+                            ⏳ Este enlace caduca en 30 minutos
+                            y solo puede utilizarse una vez.
+
+                        </p>
+
+                    </div>
+
+                    <!-- SEGURIDAD -->
+                    <p style="color:#b5b5b5;
+                            font-size:14px;
+                            line-height:1.7;
+                            margin-top:25px;">
+
+                        Si no has solicitado este cambio,
+                        puedes ignorar este correo.
+                        Tu contraseña seguirá siendo la misma.
+
+                    </p>
+
+                    <div style="height:1px;
+                                background-color:#383838;
+                                margin:25px 0;">
+                    </div>
+
+                    <!-- PIE DE CORREO -->
+                    <div style="text-align:center;">
+
+                        <p style="color:#ffbe45;
+                                font-size:15px;
+                                font-weight:bold;
+                                margin:0;">
+                            MuniTech
+                        </p>
+
+                        <p style="color:#999999;
+                                font-size:12px;
+                                line-height:1.6;">
+
+                            Aprende tecnología a tu ritmo.
+                            <br>
+                            Plataforma desarrollada por A. Munilla.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </body>
+            </html>
+            """.formatted(nombreUsuario, enlaceSeguro);
+
+        // Enviar correo mediante Brevo
+        emailService.enviarCorreo(
+                usuario.getCorreo(),
+                "MuniTech | Recuperación de contraseña",
+                html
+        );
     }
     
     @Transactional
