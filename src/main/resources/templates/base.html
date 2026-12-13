@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(titulo)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · A. Munilla'">Apuntes</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&amp;display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/apuntes.css}">
+    <script defer th:src="@{/js/cuenta-apuntes.js}"></script>
+</head>
+<body>
+<header th:fragment="barra(actual)">
+    <video id="video-bg" muted autoplay loop playsinline aria-hidden="true">
+        <source th:src="@{/imagenes/espacio.mp4}" type="video/mp4">
+    </video>
+    <div class="barra">
+        <a th:href="@{/pagPrincipalJuego}" aria-label="Inicio"><img th:src="@{/imagenes/yomismo.png}" alt=""></a>
+        <nav aria-label="Principal">
+            <a th:href="@{/pagPrincipalJuego}" th:attr="aria-current=${actual == 'Inicio' ? 'page' : null}">Inicio</a>
+            <a th:href="@{/infografias}" th:attr="aria-current=${actual == 'Apuntes' ? 'page' : null}">Apuntes</a>
+            <a th:href="@{/perfil}" th:attr="aria-current=${actual == 'Perfil' ? 'page' : null}">Perfil</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/subir-producto}">Subir producto</a>
+        </nav>
+        <form sec:authorize="isAuthenticated()"
+            th:action="@{/logout}"
+            method="post">
+
+            <span class="user-info">
+
+                <i class="bi bi-person-circle"></i>
+
+                Usuario:
+
+                <span class="usu" sec:authentication="name"></span>
+
+            </span>
+
+            <button type="submit" id="ddboton2">
+                Cerrar sesión
+            </button>
+
+        </form>
+
+        <a sec:authorize="isAnonymous()"
+        th:href="@{/registro-login}">
+
+            Iniciar sesión
+
+        </a>
+    </div>
+</header>
+<footer th:fragment="pie" class="pie-pagina">
+
+    <p class="pie">
+        © 2026 A. Munilla · Todos los derechos reservados
+    </p>
+
+</footer>
+
+</body>
+</html>
+</body>
+</html>

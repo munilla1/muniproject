@@ -30,33 +30,66 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/forgot-password", "/reset-password", "/registro-login", "/registro", "/guardar", "/css/**", "/js/**", "/imagenes/**", "/error").permitAll()
-                        .requestMatchers("/perfil/**", "/checkout/**", "/result", "/descargar/**", "/pdfs/**").authenticated()
-                    .requestMatchers(HttpMethod.POST, "/agenda/**").hasRole("ADMIN")
-                    .requestMatchers(HttpMethod.GET, "/agenda/**").authenticated()
-                        .requestMatchers("/admin/**", "/admin/productos/**").hasRole("ADMIN")
-                        .anyRequest().authenticated()
-                )
+
+                // Rutas públicas
+                .requestMatchers(
+                        "/",
+                        "/pagPrincipalJuego",
+                        "/forgot-password",
+                        "/reset-password",
+                        "/registro-login",
+                        "/registro",
+                        "/guardar",
+                        "/css/**",
+                        "/js/**",
+                        "/imagenes/**",
+                        "/error"
+                ).permitAll()
+
+                // Usuarios autenticados
+                .requestMatchers(
+                        "/infografias",
+                        "/infografias/**",
+                        "/perfil/**",
+                        "/checkout/**",
+                        "/result",
+                        "/descargar/**",
+                        "/pdfs/**"
+                ).authenticated()
+
+                // Administración
+                .requestMatchers(
+                        "/admin/**"
+                ).hasRole("ADMIN")
+
+                .anyRequest().authenticated()
+            )
                 .formLogin(login -> login
-                        .loginPage("/registro-login")
-                        .loginProcessingUrl("/login")
-                        .successForwardUrl("/login-success")
-                        .failureUrl("/registro-login?error=true")
-                        .permitAll()
-                )
-                .logout(logout -> logout
-                        .logoutUrl("/logout")
-                        .logoutSuccessUrl("/")
-                        .permitAll()
-                )
-                .sessionManagement(session -> session
-                		.sessionFixation().migrateSession()
-                        .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
-                        .maximumSessions(1)
-                        .maxSessionsPreventsLogin(false)
-                        .expiredUrl("/registro-login")
-                )
-                .build();
+                .loginPage("/registro-login")
+                .loginProcessingUrl("/login")
+                .defaultSuccessUrl("/pagPrincipalJuego", false)
+                .failureUrl("/registro-login?error=true")
+                .permitAll()
+        )
+
+        .logout(logout -> logout
+                .logoutUrl("/logout")
+                .logoutSuccessUrl("/pagPrincipalJuego")
+                .invalidateHttpSession(true)
+                .clearAuthentication(true)
+                .deleteCookies("JSESSIONID", "SESSION")
+                .permitAll()
+        )
+
+        .sessionManagement(session -> session
+                .sessionFixation().migrateSession()
+                .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                .maximumSessions(1)
+                .maxSessionsPreventsLogin(false)
+                .expiredUrl("/pagPrincipalJuego")
+        )
+
+        .build();
     }
 
     @Bean

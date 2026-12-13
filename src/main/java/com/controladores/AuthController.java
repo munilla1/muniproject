@@ -53,7 +53,7 @@ public class AuthController {
 
     @GetMapping("/")
     public String home() {
-        return "redirect:/registro-login";
+        return "redirect:/pagPrincipalJuego";
     }
 
     @GetMapping("/registro-login")
@@ -186,9 +186,19 @@ public class AuthController {
     }
     
     @GetMapping("/pagPrincipalJuego")
-    public String pagPrincipalJuego(HttpSession session, Model model) {
-        Object usuarioNombre = session.getAttribute("usuarioNombre");
-        model.addAttribute("usuarioNombre", usuarioNombre);
+    public String pagPrincipalJuego(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            Model model) {
+
+        // Comprobar si el usuario ha iniciado sesión
+        if (userDetails != null) {
+
+            model.addAttribute(
+                    "usuarioNombre",
+                    userDetails.getUsername()
+            );
+        }
+
         return "pagPrincipalJuego";
     }
 
@@ -251,13 +261,6 @@ public class AuthController {
         model.addAttribute("usuarioNombre", session.getAttribute("usuarioNombre"));
         return "biblioteca-ejercicios";
     }
-    
-	
-	  @PostMapping("/login-success") 
-	  public String loginSuccess(HttpSession session, Principal principal) { 
-		  session.setAttribute("usuarioNombre", principal.getName()); 
-		  return "redirect:/pagPrincipalJuego"; 
-	  }
 	 
 	
 	  @PostMapping("/modificar")

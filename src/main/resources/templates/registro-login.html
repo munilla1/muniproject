@@ -3,9 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Destruction App</title>
+    <title>A. Munilla | Acceso y registro</title>
     <link rel="stylesheet" th:href="@{/css/inicio.css}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
 
@@ -19,6 +21,94 @@
 <div class="auth-wrapper">
 
 	<div class="auth-content">
+
+		<!-- INFORMACIÓN DE LA PLATAFORMA -->
+
+		<div class="info-learning">
+
+			<div class="learning-box">
+
+				<!-- IDENTIDAD -->
+				<div class="learning-header">
+
+					<i class="bi bi-code-square"></i>
+
+					<span>A. MUNILLA</span>
+
+				</div>
+
+				<!-- TÍTULO -->
+				<h3 class="learning-title">
+					De mis apuntes a tu conocimiento
+				</h3>
+
+				<!-- DESCRIPCIÓN -->
+				<p class="learning-text">
+					Descubre una nueva forma de aprender tecnología
+					a través de mis apuntes y recursos digitales.
+					Aprende a tu ritmo, desde cualquier lugar.
+				</p>
+
+				<!-- SEPARADOR -->
+				<div class="learning-divider"></div>
+
+				<!-- BENEFICIOS -->
+				<ul class="learning-benefits">
+
+					<li>
+						<i class="bi bi-journal-code"></i>
+						<span>Apuntes de informática</span>
+					</li>
+
+					<li>
+						<i class="bi bi-code-slash"></i>
+						<span>Programación y desarrollo</span>
+					</li>
+
+					<li>
+						<i class="bi bi-shield-lock"></i>
+						<span>Ciberseguridad y redes</span>
+					</li>
+
+					<li>
+						<i class="bi bi-cloud"></i>
+						<span>Inteligencia artificial y Cloud</span>
+					</li>
+
+					<li>
+						<i class="bi bi-cloud-arrow-down"></i>
+						<span>Acceso a tus compras y descargas</span>
+					</li>
+
+				</ul>
+
+				<!-- BOTÓN DE REGISTRO -->
+				<button type="button"
+						class="learning-btn"
+						id="btn-crear-cuenta">
+
+					<span>Crear cuenta gratis</span>
+
+					<i class="bi bi-arrow-right"></i>
+
+				</button>
+
+				<!-- INFORMACIÓN ADICIONAL -->
+				<div class="learning-footer">
+
+					<i class="bi bi-shield-check"></i>
+
+					<span>
+						Sin suscripciones. Paga solo por los apuntes que elijas.
+					</span>
+
+				</div>
+
+			</div>
+
+		</div>
+
+
 		<div class="formularios">
 		  <div class="form">
 		
@@ -91,37 +181,39 @@
 		    <a class="botonJugar" th:href="@{/pagPrincipalJuego}">Entrar 🚀</a>
 		</div>
 		
-		<div class="info-premium">
-		    <div class="premium-box">
-			  <div class="premium-header">
-			    
-			    <span>MUNIREHAB</span>
-			  </div>
-			
-			  <h3>Hazte Premium 🚀</h3>
-			
-			  <p class="premium-text">
-			    Accede a todo el contenido exclusivo y lleva tu progreso al siguiente nivel.
-			  </p>
-			
-			  <ul class="premium-benefits">
-			    <li>✔ Rutinas completas</li>
-			    <li>✔ Seguimiento personalizado</li>
-			    <li>✔ Contenido exclusivo</li>
-			  </ul>
-			
-			  <a class="premium-btn" th:href="@{/planes}">
-				<span>Desbloquear ahora</span>
-				<span class="icon">🔒</span>
-			  </a>
-			</div>
-		</div>
+		
 	</div>
 </div>
 
-<div class="pie-pagina">
-    <h7 class="pie">Esta es una web creada por A.Munilla. 2023-2024</h7>
-</div>
+<footer class="pie-pagina">
+    <p class="pie">
+        © 2026 A. Munilla · Todos los derechos reservados
+    </p>
+</footer>
+
+<script>
+
+    document.getElementById("btn-crear-cuenta")
+        .addEventListener("click", function () {
+
+            // Activar el formulario de registro
+            document.getElementById("btn-register").click();
+
+            // Desplazarse hasta el formulario
+            document.getElementById("register-form")
+                .scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+
+            // Seleccionar el campo de usuario
+            document.querySelector(
+                '#register-form input[name="username"]'
+            )?.focus({ preventScroll: true });
+
+        });
+
+</script>
 
 <script>
 	const loginBtn = document.getElementById("btn-login");

@@ -1,138 +1,172 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Destruction App</title>
-    <link rel="stylesheet" th:href="@{/css/navbar.css}">
-    <link rel="stylesheet" th:href="@{/css/pp.css}">
-    <link rel="stylesheet" th:href="@{/css/cssgrid.css}">
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-</head>
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{base :: head('Inicio')}"></head>
 <body>
-
-<script src="/js/session.js"></script>
-
-<header class="contenedor">
-    <img th:src="@{/imagenes/mus.png}" alt="Logo" class="logo">
-    <nav class="menu">
-        <ul>
-            <li><a th:href="@{/pagPrincipalJuego}">Inicio</a></li>
-            <li><a th:href="@{/infografias}">Infografias</a></li>
-			<li style="color:white;">|</li>
-            <li><a th:href="@{/perfil}">Perfil</a></li>
-            <li sec:authorize="hasRole('ADMIN')">
-			    <a href="/admin/subir-producto">Subir producto</a>
-			</li>
-            <li sec:authorize="hasRole('ADMIN')">
-			    <a href="/agenda">Agenda</a>
-			</li>
-        </ul>
-    </nav>
-    <div class="contcerrarsesion">
-        <div class="contMensaje">
-            <p>Usuario: <span class="usu" th:text="${usuarioNombre}">Nombre de usuario</span></p>
-        </div>
-        <div class="contDdboton">
-            <form th:action="@{/logout}" method="POST">
-                <button type="submit" id="ddboton2" class="btn btn-primary">Cerrar sesión</button>
-            </form>
-        </div>
-    </div>
-</header>
-
-
-
-<div class="cloud-layout">
+<header th:replace="~{base :: barra('Inicio')}"></header>
+<script sec:authorize="isAuthenticated()"
+        defer
+        th:src="@{/js/session.js}">
+</script>
+<main>
     <div class="cloud-intro-row">
-        <img class="sinfo" th:src="@{/imagenes/sinfo.png}" alt="Foto informativa de MuniRehab">
-
+        <img class="sinfo" th:src="@{/imagenes/yomismo.png}" alt="Retrato de Álvaro Munilla">
         <section class="cloud-card cloud-card--intro">
-            <h3 class="cloud-title"><u>Conóceme</u></h3>
-            <p class="cloud-text"><strong><u>MuniRehab</u></strong> es una empresa especializada en la readaptación de futbolistas tras lesiones, especialmente lesiones de ligamento cruzado anterior (LCA). Se trata de un equipo profesional que combina experiencia práctica con evidencia científica para ofrecer recuperaciones seguras, efectivas y personalizadas, tanto de forma online como presencial.<br><br>
-            Nuestra misión es ayudar a los futbolistas a recuperar su mejor versión física y volver al campo con confianza, basándose en programas estructurados de rehabilitación y seguimiento continuo.</p>
+            <div class="about-header">
+                <div class="about-icon">
+                    <i class="bi bi-person-workspace"></i>
+                </div>
+                <h1 class="about-title">
+                    ¿Quién soy?
+                </h1>
+                <span class="about-line"></span>
+            </div>
+            <p class="cloud-text">¡Hola! 👋 Soy desarrollador de software apasionado por la tecnología, la innovación y el aprendizaje continuo. Cuento con experiencia en desarrollo backend, automatización de pruebas, inteligencia artificial y soluciones cloud.
+                <br><br>He creado esta plataforma con el objetivo de compartir mis conocimientos y ayudar a otras personas a descubrir y aprender nuevas tecnologías de forma práctica, sencilla y accesible.</p>
         </section>
     </div>
-
-    <section class="journey-grid">
-        <article class="journey-card journey-card--highlight">
-            <span class="journey-kicker">1. Base del proceso</span>
-            <h4>Valoración inicial</h4>
-            <p>Registra lesión, dolor, objetivo y deporte para orientar la readaptación desde el primer día.</p>
-            <a class="journey-link" th:href="@{/valoracion-inicial}">Abrir valoración</a>
-        </article>
-
-        <article class="journey-card">
-            <span class="journey-kicker">2. Estructura del plan</span>
-            <h4>Plan de rehabilitación por fases</h4>
-            <p>Consulta qué hacer en cada etapa y qué criterios usar para pasar a la siguiente.</p>
-            <a class="journey-link" th:href="@{/plan-fases}">Ver fases</a>
-        </article>
-
-        <article class="journey-card">
-            <span class="journey-kicker">3. Trabajo diario</span>
-            <h4>Biblioteca de ejercicios</h4>
-            <p>Accede a ejercicios guiados con objetivo, repeticiones, errores comunes y uso recomendado.</p>
-            <a class="journey-link" th:href="@{/biblioteca-ejercicios}">Explorar ejercicios</a>
-        </article>
-    </section>
-
-    <section class="cloud-card cloud-card--accent">
-        <h5 class="cloud-subtitle">1️⃣ Infografías Profesionales para Entrenadores Personales</h5>
-        <p class="cloud-text">Descarga infografías listas para usar que te ayudarán a comunicar rutinas, técnicas y consejos de entrenamiento de forma clara, visual y efectiva. Ahorra tiempo y eleva la calidad de tu servicio como entrenador.</p>
-    </section>
-
-    <section class="cloud-card cloud-card--accent">
-        <h5 class="cloud-subtitle">2️⃣ Programa LCA Fútbol Return</h5>
-        <p class="cloud-text">El único programa de readaptación online especializado en futbolistas, basado en la evidencia actual y la práctica, diseñado para ayudarte a volver a jugar al fútbol de forma óptima, alcanzando el mismo nivel que antes y sin miedo a recaídas.</p>
-    </section>
-
-    <section class="cloud-card cloud-card--accent">
-        <h5 class="cloud-subtitle">3️⃣ Seguimiento y soporte continuo</h5>
-        <p class="cloud-text">Acompañamiento por parte de un especialista que responde dudas, corrige ejercicios y ajusta el programa según la evolución del jugador.</p>
-    </section>
-
-    <section class="cloud-card cloud-card--accent">
-        <h5 class="cloud-subtitle">4️⃣ Apoyo extra</h5>
-        <p class="cloud-text">Acceso a una comunidad, material complementario y apoyo nutricional y psicológico durante el proceso de recuperación.</p>
-    </section>
-
-    <section class="cloud-card cloud-card--accent">
-        <h5 class="cloud-subtitle">5️⃣ Otros servicios para futbolistas</h5>
-        <p class="cloud-text">· Preparación física para mejorar el rendimiento (fuerza, velocidad, resistencia), disponible online y presencial.<br>
-        · Mejora de rendimiento para fútbol base, centrado en coordinación, técnica de carrera y prevención de lesiones (solo presencial).<br>
-        · Readaptación de otras lesiones (esguinces, roturas de fibras, pubalgia, tendinitis, etc.), con enfoque presencial.</p>
-    </section>
-
-    <section class="cloud-card cloud-card--media">
-        <iframe src="https://www.youtube.com/embed/9wDmS-faD78" title="Testimonio LCA REHAB" allowfullscreen></iframe>
-        <iframe src="https://www.youtube.com/embed/w-EC8_0y3NM" title="Testimonio LCA REHAB" allowfullscreen></iframe>
-        <iframe src="https://www.youtube.com/embed/O08tYihpvB8" title="Testimonio LCA REHAB" allowfullscreen></iframe>
-        <iframe src="https://www.youtube.com/embed/lwZnC8MT7go" title="Testimonio LCA REHAB" allowfullscreen></iframe>
-    </section>
-
-    <section class="cloud-card cloud-card--brand">
-        <img class="imagemus" th:src="@{/imagenes/mus.png}" alt="Logo">
-        <div class="contacto">
-            <p style="color: white;">
-                <img class="icono-red" th:src="@{/imagenes/whats.png}" alt="WhatsApp">+34 604 94 49 97
-                <a href="https://www.instagram.com/muni.rehab" target="_blank" style="color: white;">
-                    <img class="icono-red" th:src="@{/imagenes/inst.png}" alt="Instagram">muni.rehab
-                </a>
-            </p>
+    
+    <div class="offers-header">
+        <div class="offers-title-container">
+            <span class="offers-line"></span>
+            <h2 class="offers-title">
+                ¿Qué ofrezco?
+            </h2>
+            <span class="offers-line"></span>
         </div>
-    </section>
-</div>
-
-<video class="video-container" id="video-bg" muted autoplay loop>
-    <source th:src="@{/imagenes/espacio.mp4}" type="video/mp4">
-</video>
-
-<div class="pie-pagina">
-    <h3 class="pie">Esta es una web creada por A.Munilla. 2023-2024</h3>
-</div>
-
+        <p class="offers-description">
+            Apuntes, recursos y conocimientos tecnológicos
+            elaborados por mí para ayudarte a aprender a tu ritmo.
+        </p>
+    </div>
+    
+    <div class="tech-grid">
+        
+        <article class="tech-card">
+            <div class="tech-card-header">
+                <div class="tech-icon">
+                    <i class="bi bi-journal-code" aria-hidden="true"></i>
+                </div>
+                <span class="tech-number" aria-hidden="true">
+                    01
+                </span>
+            </div>
+            <h3 class="tech-title">
+                Apuntes de informática
+            </h3>
+            <p class="tech-description">
+                Accede a mis apuntes personales, organizados
+                por temáticas y diseñados para comprender
+                la informática desde sus fundamentos.
+            </p>
+            <div class="tech-tags">
+                <span>Fundamentos</span>
+                <span>Informática</span>
+            </div>
+        </article>
+        
+        <article class="tech-card">
+            <div class="tech-card-header">
+                <div class="tech-icon">
+                    <i class="bi bi-code-slash" aria-hidden="true"></i>
+                </div>
+                <span class="tech-number" aria-hidden="true">
+                    02
+                </span>
+            </div>
+            <h3 class="tech-title">
+                Desarrollo de software
+            </h3>
+            <p class="tech-description">
+                Aprende programación, desarrollo backend
+                y bases de datos mediante explicaciones
+                claras y ejemplos prácticos.
+            </p>
+            <div class="tech-tags">
+                <span>Java</span>
+                <span>Spring Boot</span>
+                <span>SQL</span>
+            </div>
+        </article>
+        
+        <article class="tech-card">
+            <div class="tech-card-header">
+                <div class="tech-icon">
+                    <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                </div>
+                <span class="tech-number" aria-hidden="true">
+                    03
+                </span>
+            </div>
+            <h3 class="tech-title">
+                Ciberseguridad y redes
+            </h3>
+            <p class="tech-description">
+                Descubre cómo funcionan las redes,
+                los sistemas operativos y los principios
+                fundamentales de la seguridad informática.
+            </p>
+            <div class="tech-tags">
+                <span>Linux</span>
+                <span>Redes</span>
+                <span>Seguridad</span>
+            </div>
+        </article>
+        
+        <article class="tech-card">
+            <div class="tech-card-header">
+                <div class="tech-icon">
+                    <i class="bi bi-cloud" aria-hidden="true"></i>
+                </div>
+                <span class="tech-number" aria-hidden="true">
+                    04
+                </span>
+            </div>
+            <h3 class="tech-title">
+                Inteligencia artificial y Cloud
+            </h3>
+            <p class="tech-description">
+                Explora la inteligencia artificial,
+                la automatización y los servicios en la nube
+                a través de sus aplicaciones en el mundo real.
+            </p>
+            <div class="tech-tags">
+                <span>IA</span>
+                <span>Azure</span>
+                <span>Automatización</span>
+            </div>
+        </article>
+        
+        <article class="tech-card tech-card-featured">
+            <div class="tech-icon">
+                <i class="bi bi-cloud-arrow-down" aria-hidden="true"></i>
+            </div>
+            <div class="tech-featured-content">
+                <h3 class="tech-title">
+                    Recursos descargables
+                </h3>
+                <p class="tech-description">
+                    Descarga mis apuntes y consúltalos cuando
+                    quieras. Aprende a tu ritmo, repasa conceptos
+                    y sigue ampliando tus conocimientos.
+                </p>
+                <div class="tech-tags">
+                    <span>PDF</span>
+                    <span>Descarga digital</span>
+                    <span>Aprendizaje autónomo</span>
+                </div>
+            </div>
+            <span class="tech-number" aria-hidden="true">
+                05
+            </span>
+        </article>
+    </div>
+    <div class="tech-action">
+        <a th:href="@{/infografias}" class="tech-button">
+            Explorar mis apuntes
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
+    </div>
+</main>
+<footer th:replace="~{base :: pie}"></footer>
 </body>
 </html>
