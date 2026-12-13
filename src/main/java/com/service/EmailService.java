@@ -23,10 +23,10 @@ public class EmailService {
     @Value("${BREVO_API_KEY}")
     private String apiKey;
 
-    @Value("${email.sender.name:Munirehab}")
+    @Value("${email.sender.name:Munitech}")
     private String senderName;
 
-    @Value("${email.sender.address:no-reply@munirehab.eu}")
+    @Value("${email.sender.address:alvaromunillagamo@gmail.com}")
     private String senderAddress;
 
     public void enviarCorreo(String destino, String asunto, String htmlContenido) {
