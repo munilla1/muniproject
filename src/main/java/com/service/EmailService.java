@@ -1,9 +1,10 @@
 package com.service;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -11,66 +12,93 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 @Service
 public class EmailService {
 
-    private static final String BREVO_URL = "https://api.brevo.com/v3/smtp/email";
+    private static final Logger log =
+            LoggerFactory.getLogger(EmailService.class);
+
+    private static final String BREVO_URL =
+            "https://api.brevo.com/v3/smtp/email";
 
     private final RestTemplate restTemplate = new RestTemplate();
 
-    @Value("${BREVO_API_KEY}")
+    @Value("${brevo.api.key}")
     private String apiKey;
 
-    @Value("${email.sender.name:Munitech}")
+    @Value("${brevo.sender.name}")
     private String senderName;
 
-    @Value("${email.sender.address:alvaromunillagamo@gmail.com}")
-    private String senderAddress;
+    @Value("${brevo.sender.email}")
+    private String senderEmail;
 
-    public void enviarCorreo(String destino, String asunto, String htmlContenido) {
+    public void enviarCorreo(
+            String destino,
+            String asunto,
+            String htmlContenido) {
 
         try {
-            System.out.println(">>> Enviando correo a: " + destino);
 
-            // Construcción del JSON que Brevo espera
-            Map<String, Object> body = new HashMap<>();
+            // Construir el contenido del correo
+            Map<String, Object> body = Map.of(
+                    "sender", Map.of(
+                            "name", senderName.trim(),
+                            "email", senderEmail.trim()
+                    ),
+                    "to", List.of(
+                            Map.of("email", destino.trim())
+                    ),
+                    "subject", asunto,
+                    "htmlContent", htmlContenido
+            );
 
-            body.put("sender", Map.of(
-                    "name", senderName,
-                    "email", senderAddress
-            ));
-
-            body.put("to", List.of(
-                    Map.of("email", destino)
-            ));
-
-            body.put("subject", asunto);
-            body.put("htmlContent", htmlContenido);
-
-            // Headers
+            // Configurar las cabeceras
             HttpHeaders headers = new HttpHeaders();
-            headers.set("api-key", apiKey);
+
+            headers.set("api-key", apiKey.trim());
             headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.setAccept(List.of(MediaType.APPLICATION_JSON));
 
-            // Request
-            HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+            // Construir la petición
+            HttpEntity<Map<String, Object>> request =
+                    new HttpEntity<>(body, headers);
 
-            ResponseEntity<String> response = restTemplate.postForEntity(BREVO_URL, request, String.class);
+            // Enviar a Brevo
+            ResponseEntity<String> response =
+                    restTemplate.postForEntity(
+                            BREVO_URL,
+                            request,
+                            String.class
+                    );
 
-            System.out.println(">>> CORREO ENVIADO CORRECTAMENTE (Brevo API)");
-            System.out.println("Respuesta Brevo: " + response.getBody());
+            log.info(
+                    "Solicitud de correo aceptada por Brevo. HTTP {}",
+                    response.getStatusCode().value()
+            );
 
         } catch (HttpStatusCodeException e) {
-            System.out.println(">>> ERROR AL ENVIAR CORREO (Brevo API)");
-            System.out.println("Status: " + e.getStatusCode());
-            System.out.println("Body: " + e.getResponseBodyAsString());
-            throw new IllegalStateException("No se pudo enviar el correo. Revisa API key y remitente verificado en Brevo.", e);
-        } catch (Exception e) {
-            System.out.println(">>> ERROR AL ENVIAR CORREO (Brevo API)");
-            e.printStackTrace();
-            throw new IllegalStateException("No se pudo enviar el correo por un error inesperado.", e);
+
+            log.error(
+                    "Brevo ha rechazado la petición. HTTP {}",
+                    e.getStatusCode().value()
+            );
+
+            throw new IllegalStateException(
+                    "No se pudo enviar el correo electrónico.",
+                    e
+            );
+
+        } catch (RestClientException e) {
+
+            log.error("Error de comunicación con Brevo.");
+
+            throw new IllegalStateException(
+                    "No se pudo conectar con el servicio de correo.",
+                    e
+            );
         }
     }
 }
