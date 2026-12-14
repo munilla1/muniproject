@@ -655,3 +655,561 @@ button:disabled { opacity: .55; cursor: not-allowed }
     color: #ffcf71;
     font-weight: 600;
 }
+
+/* ==========================================
+   MUNITECH AI - PERFIL
+   ========================================== */
+
+#productosComprados .purchase-item {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.purchase-content {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    gap: 14px;
+}
+
+.purchase-content > h3,
+.purchase-content > p {
+    margin: 0;
+}
+
+/* ==========================================
+   DESPLEGABLE IA
+   ========================================== */
+
+.ai-dropdown {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.ai-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 15px 18px;
+
+    background: linear-gradient(
+        135deg,
+        rgba(255, 190, 69, 0.12),
+        rgba(255, 190, 69, 0.03)
+    );
+
+    border: 1px solid rgba(255, 190, 69, 0.25);
+    border-radius: 14px;
+
+    color: #ffcf71;
+    font-size: 15px;
+    font-weight: 600;
+
+    cursor: pointer;
+    list-style: none;
+
+    transition: all 0.25s ease;
+}
+
+.ai-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.ai-toggle::marker {
+    content: "";
+}
+
+.ai-toggle span {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ai-toggle .bi-stars {
+    font-size: 21px;
+    color: #ffbe45;
+}
+
+.ai-toggle:hover {
+    background: rgba(255, 190, 69, 0.14);
+    border-color: #ffbe45;
+
+    box-shadow: 0 0 18px rgba(255, 190, 69, 0.10);
+}
+
+.ai-arrow {
+    font-size: 14px;
+    transition: transform 0.3s ease;
+}
+
+.ai-dropdown[open] .ai-arrow {
+    transform: rotate(180deg);
+}
+
+.ai-dropdown[open] .ai-toggle {
+    border-color: rgba(255, 190, 69, 0.55);
+}
+
+/* ==========================================
+   FORMULARIO INTELIGENCIA ARTIFICIAL
+   ========================================== */
+
+.ai-content {
+    padding-top: 18px;
+}
+
+form.consulta-ai {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 16px;
+    margin: 0;
+}
+
+.consulta-ai .ai-label {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    margin: 0;
+    color: #f0f0f0;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.consulta-ai .ai-textarea {
+    display: block;
+    width: 100%;
+    min-height: 120px;
+
+    box-sizing: border-box;
+    padding: 16px;
+    margin: 0;
+
+    background: #111116;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.6;
+
+    resize: vertical;
+    outline: none;
+
+    transition: border-color 0.25s ease,
+                box-shadow 0.25s ease;
+}
+
+.consulta-ai .ai-textarea::placeholder {
+    color: #909098;
+}
+
+.consulta-ai .ai-textarea:focus {
+    border-color: #ffbe45;
+
+    box-shadow: 0 0 0 3px
+                rgba(255, 190, 69, 0.12);
+}
+
+/* ==========================================
+   AVISO DE PRIVACIDAD
+   ========================================== */
+
+.ai-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    padding: 12px 14px;
+
+    background: rgba(255, 255, 255, 0.035);
+    border-radius: 12px;
+
+    color: #b6b6bf;
+}
+
+.ai-notice i {
+    color: #ffcf71;
+    font-size: 17px;
+}
+
+.ai-notice small {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* ==========================================
+   BOTONES COMUNES
+   ========================================== */
+
+.consulta-ai .muni-btn,
+.purchase-content .muni-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    width: 100%;
+    min-height: 52px;
+
+    box-sizing: border-box;
+    padding: 14px 18px;
+    margin: 0;
+
+    border-radius: 14px;
+    border: 1px solid transparent;
+
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+
+    text-align: center;
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition: transform 0.25s ease,
+                box-shadow 0.25s ease,
+                background 0.25s ease,
+                border-color 0.25s ease;
+}
+
+.muni-btn i {
+    font-size: 19px;
+}
+
+/* ==========================================
+   BOTÓN PREGUNTAR IA
+   ========================================== */
+
+.consulta-ai .muni-btn-ai {
+    background: linear-gradient(
+        135deg,
+        #ffdc91,
+        #ffbe45,
+        #f5a900
+    );
+
+    color: #15100a;
+
+    box-shadow: 0 5px 16px
+                rgba(255, 183, 52, 0.15);
+}
+
+.consulta-ai .muni-btn-ai:hover:not(:disabled) {
+    transform: translateY(-2px);
+
+    box-shadow: 0 8px 24px
+                rgba(255, 183, 52, 0.30);
+}
+
+.consulta-ai .muni-btn-ai:disabled {
+    opacity: 0.65;
+    cursor: wait;
+    transform: none;
+}
+
+/* ==========================================
+   BOTÓN DESCARGAR PDF
+   ========================================== */
+
+.purchase-content .muni-btn-download {
+    background: rgba(255, 190, 69, 0.045);
+
+    border: 1px solid rgba(255, 190, 69, 0.45);
+
+    color: #ffcf71;
+}
+
+.purchase-content .muni-btn-download:hover {
+    background: rgba(255, 190, 69, 0.14);
+
+    border-color: #ffbe45;
+    color: #ffdc91;
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 6px 20px
+                rgba(255, 190, 69, 0.12);
+}
+
+.muni-btn-download:hover i {
+    transform: translateY(2px);
+}
+
+.muni-btn-download i {
+    transition: transform 0.25s ease;
+}
+
+/* ==========================================
+   ACCESIBILIDAD
+   ========================================== */
+
+.muni-btn:focus-visible,
+.ai-toggle:focus-visible {
+    outline: 2px solid #ffcf71;
+    outline-offset: 4px;
+}
+
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+
+@media (max-width: 576px) {
+
+    .consulta-ai .muni-btn,
+    .purchase-content .muni-btn {
+        font-size: 14px;
+        min-height: 48px;
+        padding: 12px;
+    }
+
+    .ai-toggle {
+        font-size: 14px;
+        padding: 13px;
+    }
+
+    .ai-notice small {
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .muni-btn,
+    .ai-toggle,
+    .ai-arrow,
+    .muni-btn i {
+        transition: none;
+    }
+}
+
+/* ==========================================
+   MUNITECH AI - PRESENTACIÓN
+   ========================================== */
+
+.ai-highlight {
+    color: #ffcf71;
+    font-weight: 600;
+}
+
+/* TARJETA DESTACADA */
+
+.tech-card.tech-card-ai {
+    position: relative;
+    grid-column: 1 / -1;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            ellipse at top right,
+            rgba(255, 183, 52, 0.13),
+            transparent 60%
+        ),
+        linear-gradient(
+            135deg,
+            #212126,
+            #111115
+        );
+
+    border: 1px solid rgba(255, 190, 69, 0.40);
+
+    box-shadow:
+        0 15px 40px rgba(0, 0, 0, 0.30),
+        0 0 25px rgba(255, 190, 69, 0.06);
+
+    transition: transform 0.35s ease,
+                border-color 0.35s ease,
+                box-shadow 0.35s ease;
+}
+
+.tech-card.tech-card-ai:hover {
+    transform: translateY(-5px);
+
+    border-color: rgba(255, 190, 69, 0.80);
+
+    box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.40),
+        0 0 30px rgba(255, 190, 69, 0.15);
+}
+
+/* ICONO IA */
+
+.tech-card-ai .ai-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: linear-gradient(
+        135deg,
+        rgba(255, 190, 69, 0.22),
+        rgba(255, 190, 69, 0.05)
+    );
+
+    border: 1px solid rgba(255, 190, 69, 0.45);
+
+    color: #ffcf71;
+
+    box-shadow: 0 0 20px rgba(255, 190, 69, 0.12);
+}
+
+.tech-card-ai .ai-icon i {
+    font-size: 30px;
+}
+
+/* CABECERA */
+
+.ai-card-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+
+    margin-bottom: 14px;
+}
+
+.ai-card-header .tech-title {
+    margin: 0;
+
+    font-family: 'Orbitron', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+
+    background: linear-gradient(
+        90deg,
+        #fff0c8,
+        #ffbe45
+    );
+
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* INSIGNIA IA GENERATIVA */
+
+.ai-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    padding: 6px 12px;
+
+    background: rgba(255, 190, 69, 0.10);
+    border: 1px solid rgba(255, 190, 69, 0.30);
+    border-radius: 30px;
+
+    color: #ffcf71;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+}
+
+.ai-badge i {
+    font-size: 14px;
+}
+
+/* FUNCIONALIDADES */
+
+.ai-features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    margin: 22px 0;
+}
+
+.ai-feature {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 14px 16px;
+
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 13px;
+
+    color: #e5e5e8;
+    font-size: 14px;
+
+    transition: background 0.25s ease,
+                border-color 0.25s ease;
+}
+
+.ai-feature i {
+    color: #ffbe45;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.ai-feature:hover {
+    background: rgba(255, 190, 69, 0.08);
+    border-color: rgba(255, 190, 69, 0.30);
+}
+
+/* DISPONIBILIDAD */
+
+.ai-availability {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-top: 20px;
+    padding-top: 16px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+
+    font-size: 13px;
+    color: #c4c4ca;
+}
+
+.ai-availability i {
+    color: #ffcf71;
+    font-size: 16px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+
+    .ai-features {
+        grid-template-columns: 1fr;
+    }
+
+    .ai-card-header .tech-title {
+        font-size: 22px;
+    }
+
+    .ai-feature {
+        padding: 12px;
+        font-size: 13px;
+    }
+
+    .tech-card.tech-card-ai {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .tech-card-ai .tech-featured-content {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tech-card.tech-card-ai:hover {
+        transform: none;
+    }
+}

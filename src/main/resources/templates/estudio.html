@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: head('MuniTech AI')}"></head>
+<body>
+<header th:replace="~{base :: barra('Perfil')}"></header>
+<main>
+    <section class="panel">
+        <span class="panel-kicker">MuniTech AI · Estudio</span>
+        <h1 th:text="${titulo ?: 'Consulta de apuntes'}"></h1>
+        <p role="alert" th:if="${aviso != null}" th:text="${aviso}"></p>
+        <div th:if="${respuesta != null}">
+            <h2 th:text="${pregunta}"></h2>
+            <p style="white-space:pre-wrap" th:text="${respuesta}"></p>
+            <small>Comprueba las citas en el PDF original. La IA puede equivocarse.</small>
+            <form th:replace="~{pregunta :: consulta(${productoId}, ${paymentIntentId})}"></form>
+        </div>
+    </section>
+    <a class="action" style="margin-top:16px" th:href="@{/perfil}">Volver a mis apuntes</a>
+</main>
+<footer th:replace="~{base :: pie}"></footer>
+</body>
+</html>

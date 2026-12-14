@@ -387,4 +387,15 @@ public class AzureBlobService {
 
         return nombre;
     }
+
+    public byte[] leerPdfEstudio(String ruta) throws IOException {
+        String nombre = normalizarNombreBlob(ruta, "productos");
+        var blob = blobServiceClient.getBlobContainerClient("productos").getBlobClient(nombre);
+        int limite = 10 * 1024 * 1024;
+        try (InputStream entrada = blob.openInputStream()) {
+            byte[] pdf = entrada.readNBytes(limite + 1);
+            if (pdf.length > limite) throw new IOException("PDF demasiado grande");
+            return pdf;
+        }
+    }
 }

@@ -1,0 +1,54 @@
+<form xmlns:th="http://www.thymeleaf.org"
+      th:fragment="consulta(id,pago)"
+      method="post"
+      th:action="@{/perfil/estudiar}"
+      class="consulta-ai"
+      onsubmit="
+          const btn = this.querySelector('button');
+          btn.disabled = true;
+          btn.innerHTML = '<i class=&quot;bi bi-hourglass-split&quot;></i> Generando respuesta...';
+      ">
+
+    <input type="hidden"
+           name="productoId"
+           th:value="${id}">
+
+    <input type="hidden"
+           name="paymentIntentId"
+           th:value="${pago}">
+
+    <label class="ai-label">
+
+        ¿Qué quieres repasar?
+
+        <textarea name="pregunta"
+                  class="ai-textarea"
+                  rows="4"
+                  maxlength="600"
+                  required
+                  placeholder="Ej. Resume las ideas principales y genera tres preguntas de repaso..."></textarea>
+
+    </label>
+
+    <div class="ai-notice">
+
+        <i class="bi bi-shield-check"></i>
+
+        <small th:unless="${iaExterna == true}">Ollama procesa tu pregunta y fragmentos del PDF en local.</small>
+    <label th:if="${iaExterna == true}" style="display:block;font-size:.92rem">
+        <input style="width:auto" type="checkbox" name="aceptoIA" value="true" required>
+        Acepto enviar mi pregunta y fragmentos del PDF a OpenAI para generar la respuesta.
+        Evita datos personales. Cada intento consume cuota diaria.
+    </label>
+
+    </div>
+
+    <button type="submit"
+            class="muni-btn muni-btn-ai">
+
+        <i class="bi bi-stars"></i>
+        Preguntar a MuniTech AI
+
+    </button>
+
+</form>

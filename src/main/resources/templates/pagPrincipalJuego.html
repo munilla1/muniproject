@@ -34,8 +34,10 @@
             <span class="offers-line"></span>
         </div>
         <p class="offers-description">
-            Apuntes, recursos y conocimientos tecnológicos
-            elaborados por mí para ayudarte a aprender a tu ritmo.
+            Apuntes y recursos tecnológicos elaborados por mí para
+            ayudarte a aprender a tu ritmo, con la posibilidad de
+            interactuar con tus documentos mediante
+            <strong class="ai-highlight">inteligencia artificial generativa.</strong>
         </p>
     </div>
     
@@ -158,6 +160,107 @@
             <span class="tech-number" aria-hidden="true">
                 05
             </span>
+        </article>
+        <!-- MUNITECH AI -->
+        <article class="tech-card tech-card-featured tech-card-ai">
+
+            <div class="tech-icon ai-icon">
+                <i class="bi bi-stars" aria-hidden="true"></i>
+            </div>
+
+            <div class="tech-featured-content">
+
+                <div class="ai-card-header">
+
+                    <h3 class="tech-title">
+                        MuniTech AI
+                    </h3>
+
+                    <span class="ai-badge">
+                        <i class="bi bi-cpu"></i>
+                        IA GENERATIVA
+                    </span>
+
+                </div>
+
+                <p class="tech-description">
+
+                    Descubre una nueva forma de estudiar con la
+                    inteligencia artificial integrada en MuniTech.
+
+                    Interactúa con tus apuntes, resuelve dudas,
+                    genera resúmenes y convierte tus documentos
+                    en una experiencia de aprendizaje interactiva
+                    y personalizada.
+
+                </p>
+
+                <div class="ai-features">
+
+                    <div class="ai-feature">
+
+                        <i class="bi bi-chat-dots"></i>
+
+                        <span>Resuelve tus dudas</span>
+
+                    </div>
+
+                    <div class="ai-feature">
+
+                        <i class="bi bi-file-earmark-text"></i>
+
+                        <span>Genera resúmenes</span>
+
+                    </div>
+
+                    <div class="ai-feature">
+
+                        <i class="bi bi-patch-question"></i>
+
+                        <span>Crea preguntas tipo test</span>
+
+                    </div>
+
+                    <div class="ai-feature">
+
+                        <i class="bi bi-lightbulb"></i>
+
+                        <span>Comprende conceptos complejos</span>
+
+                    </div>
+
+                </div>
+
+                <div class="tech-tags">
+
+                    <span>IA generativa</span>
+                    <span>Aprendizaje interactivo</span>
+                    <span>Asistente virtual</span>
+
+                </div>
+
+                <div class="ai-availability"
+                    th:unless="${tutorActivo == true}">
+
+                    <i class="bi bi-clock-history"></i>
+                    Próximamente disponible en la plataforma online.
+
+                </div>
+
+                <div class="ai-availability"
+                    th:if="${tutorActivo == true}">
+
+                    <i class="bi bi-check-circle"></i>
+                    Disponible desde tu perfil con los apuntes adquiridos.
+
+                </div>
+
+            </div>
+
+            <span class="tech-number" aria-hidden="true">
+                06
+            </span>
+
         </article>
     </div>
     <div class="tech-action">
