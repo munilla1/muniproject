@@ -52,5 +52,7 @@ Thumbs.db
 # Ignorar archivos env
 .env
 *.env
+.env.*
+!.env.example
 application-local.properties
 .metadata

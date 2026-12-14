@@ -1,8 +1,5 @@
 package com.model;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -13,9 +10,13 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Data
 @AllArgsConstructor
@@ -27,6 +28,7 @@ public class PaymentEntity {
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "payments_seq_gen")
     @SequenceGenerator(name = "payments_seq_gen", sequenceName = "payments_seq", allocationSize = 1)
     private Long id;
+
     private BigDecimal amount;
     private String description;
     private String currency;
@@ -45,5 +47,4 @@ public class PaymentEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "producto_id") // 🔹 Relación con Producto
     private Producto producto;
-
 }

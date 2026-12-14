@@ -1,10 +1,10 @@
 package com.service;
 
+import com.model.Usuario;
+
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-
-import com.model.Usuario;
 
 import java.util.Collection;
 import java.util.stream.Collectors;

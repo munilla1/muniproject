@@ -1,27 +1,25 @@
 package com.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import com.repository.UsuarioRepository;
+
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import com.model.Usuario;
-import com.repository.UsuarioRepository;
-
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService {
 
-    @Autowired
-    private UsuarioService usuarioService;
+    private final UsuarioRepository usuarios;
+
+    public UserDetailsServiceImpl(UsuarioRepository usuarios) {
+        this.usuarios = usuarios;
+    }
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        Usuario usuario = usuarioService.findByUsername(username);
-        if (usuario == null) {
-            throw new UsernameNotFoundException("Usuario no encontrado");
-        }
-        return new CustomUserDetails(usuario);
+        return usuarios.findByUsername(username)
+                .map(CustomUserDetails::new)
+                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
     }
 }
-

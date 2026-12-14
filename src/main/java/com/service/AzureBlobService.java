@@ -14,7 +14,6 @@ import org.springframework.http.ContentDisposition;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
@@ -35,14 +34,10 @@ public class AzureBlobService {
     // CONSTRUCTOR
     // =====================================================
 
-    public AzureBlobService(
-            @Value("${azure.storage.connection-string}")
-            String connectionString
-    ) {
+    public AzureBlobService(@Value("${azure.storage.connection-string}") String connectionString) {
 
-        this.blobServiceClient = new BlobServiceClientBuilder()
-                .connectionString(connectionString)
-                .buildClient();
+        this.blobServiceClient =
+                new BlobServiceClientBuilder().connectionString(connectionString).buildClient();
     }
 
     // =====================================================
@@ -50,43 +45,32 @@ public class AzureBlobService {
     // =====================================================
 
     /**
-     * Sube un archivo a un contenedor de Azure.
-     * Compatible con los contenedores imagenes y productos.
+     * Sube un archivo a un contenedor de Azure. Compatible con los contenedores imagenes y
+     * productos.
      */
-    public String subirArchivo(
-            MultipartFile file,
-            String containerName
-    ) throws IOException {
+    public String subirArchivo(MultipartFile file, String containerName) throws IOException {
 
         // 1. Validar el archivo
         if (file == null || file.isEmpty()) {
 
-            throw new IllegalArgumentException(
-                    "El archivo está vacío o no es válido."
-            );
+            throw new IllegalArgumentException("El archivo está vacío o no es válido.");
         }
 
         // 2. Obtener el contenedor
         BlobContainerClient containerClient =
-                blobServiceClient.getBlobContainerClient(
-                        containerName
-                );
+                blobServiceClient.getBlobContainerClient(containerName);
 
         // 3. Crear el contenedor si no existe
         containerClient.createIfNotExists();
 
         // 4. Obtener y limpiar el nombre original
-        String nombreOriginal = limpiarNombreArchivo(
-                file.getOriginalFilename()
-        );
+        String nombreOriginal = limpiarNombreArchivo(file.getOriginalFilename());
 
         // 5. Generar un nombre único
-        String nombreArchivo =
-                UUID.randomUUID() + "-" + nombreOriginal;
+        String nombreArchivo = UUID.randomUUID() + "-" + nombreOriginal;
 
         // 6. Obtener el cliente del archivo
-        BlobClient blobClient =
-                containerClient.getBlobClient(nombreArchivo);
+        BlobClient blobClient = containerClient.getBlobClient(nombreArchivo);
 
         // 7. Configurar el tipo de contenido
         String contentType = file.getContentType();
@@ -95,17 +79,12 @@ public class AzureBlobService {
             contentType = "application/octet-stream";
         }
 
-        BlobHttpHeaders headers = new BlobHttpHeaders()
-                .setContentType(contentType);
+        BlobHttpHeaders headers = new BlobHttpHeaders().setContentType(contentType);
 
         // 8. Subir el archivo
         try (InputStream inputStream = file.getInputStream()) {
 
-            blobClient.upload(
-                    inputStream,
-                    file.getSize(),
-                    false
-            );
+            blobClient.upload(inputStream, file.getSize(), false);
         }
 
         // 9. Establecer las cabeceras
@@ -116,137 +95,63 @@ public class AzureBlobService {
     }
 
     // =====================================================
-    // DESCARGA DIRECTA DESDE AZURE
-    // =====================================================
-
-    /**
-     * Obtiene el contenido de un archivo como byte[].
-     * Utilizar únicamente después de comprobar los permisos.
-     */
-    public byte[] downloadFile(
-            String containerName,
-            String fileName
-    ) throws IOException {
-
-        String blobName = normalizarNombreBlob(
-                fileName,
-                containerName
-        );
-
-        BlobContainerClient containerClient =
-                blobServiceClient.getBlobContainerClient(
-                        containerName
-                );
-
-        BlobClient blobClient =
-                containerClient.getBlobClient(blobName);
-
-        if (!blobClient.exists()) {
-
-            throw new IllegalStateException(
-                    "El archivo solicitado no existe."
-            );
-        }
-
-        try (ByteArrayOutputStream outputStream =
-                     new ByteArrayOutputStream()) {
-
-            blobClient.downloadStream(outputStream);
-
-            return outputStream.toByteArray();
-        }
-    }
-
-    // =====================================================
     // GENERAR URL SAS PARA DESCARGA
     // =====================================================
 
     /**
-     * Genera un enlace temporal de descarga.
-     * Obtiene automáticamente el nombre original del archivo.
+     * Genera un enlace temporal de descarga. Obtiene automáticamente el nombre original del
+     * archivo.
      */
-    public String generarSasUrl(
-            String containerName,
-            String fileName
-    ) {
+    public String generarSasUrl(String containerName, String fileName) {
 
-        String blobName = normalizarNombreBlob(
-                fileName,
-                containerName
-        );
+        String blobName = normalizarNombreBlob(fileName, containerName);
 
-        return generarSasUrl(
-                containerName,
-                blobName,
-                extraerNombreDescarga(blobName)
-        );
+        return generarSasUrl(containerName, blobName, extraerNombreDescarga(blobName));
     }
 
     /**
-     * Genera un enlace SAS temporal con nombre de descarga
-     * personalizado, acceso de lectura y HTTPS obligatorio.
+     * Genera un enlace SAS temporal con nombre de descarga personalizado, acceso de lectura y HTTPS
+     * obligatorio.
      */
-    public String generarSasUrl(
-            String containerName,
-            String fileName,
-            String downloadFileName
-    ) {
+    public String generarSasUrl(String containerName, String fileName, String downloadFileName) {
 
         // 1. Obtener el nombre real del blob
-        String blobName = normalizarNombreBlob(
-                fileName,
-                containerName
-        );
+        String blobName = normalizarNombreBlob(fileName, containerName);
 
         // 2. Obtener el contenedor
         BlobContainerClient containerClient =
-                blobServiceClient.getBlobContainerClient(
-                        containerName
-                );
+                blobServiceClient.getBlobContainerClient(containerName);
 
         // 3. Obtener el archivo
-        BlobClient blobClient =
-                containerClient.getBlobClient(blobName);
+        BlobClient blobClient = containerClient.getBlobClient(blobName);
 
         // 4. Comprobar que existe
         if (!blobClient.exists()) {
 
-            throw new IllegalStateException(
-                    "El archivo solicitado no existe."
-            );
+            throw new IllegalStateException("El archivo solicitado no existe.");
         }
 
         // 5. Permitir únicamente lectura
-        BlobSasPermission permission =
-                new BlobSasPermission()
-                        .setReadPermission(true);
+        BlobSasPermission permission = new BlobSasPermission().setReadPermission(true);
 
         // 6. Configurar la caducidad
-        OffsetDateTime expiryTime =
-                obtenerFechaCaducidad();
+        OffsetDateTime expiryTime = obtenerFechaCaducidad();
 
         // 7. Preparar el nombre de descarga
-        String nombreDescarga =
-                extraerNombreDescarga(downloadFileName);
+        String nombreDescarga = extraerNombreDescarga(downloadFileName);
 
-        String responseDisposition = ContentDisposition
-                .attachment()
-                .filename(
-                        nombreDescarga,
-                        StandardCharsets.UTF_8
-                )
-                .build()
-                .toString();
+        String responseDisposition =
+                ContentDisposition.attachment()
+                        .filename(nombreDescarga, StandardCharsets.UTF_8)
+                        .build()
+                        .toString();
 
         // 8. Configurar los permisos SAS
         BlobServiceSasSignatureValues sasValues =
-                new BlobServiceSasSignatureValues(
-                        expiryTime,
-                        permission
-                )
-                .setProtocol(SasProtocol.HTTPS_ONLY)
-                .setContentDisposition(responseDisposition)
-                .setCacheControl("private, no-store");
+                new BlobServiceSasSignatureValues(expiryTime, permission)
+                        .setProtocol(SasProtocol.HTTPS_ONLY)
+                        .setContentDisposition(responseDisposition)
+                        .setCacheControl("private, no-store");
 
         // 9. Generar el token SAS
         String sasToken = blobClient.generateSas(sasValues);
@@ -260,56 +165,39 @@ public class AzureBlobService {
     // =====================================================
 
     /**
-     * Genera una URL SAS temporal para visualizar un archivo
-     * en el navegador sin forzar su descarga.
+     * Genera una URL SAS temporal para visualizar un archivo en el navegador sin forzar su
+     * descarga.
      */
-    public String generarSasUrlVisualizacion(
-            String containerName,
-            String fileName
-    ) {
+    public String generarSasUrlVisualizacion(String containerName, String fileName) {
 
         // 1. Obtener el nombre real del blob
-        String blobName = normalizarNombreBlob(
-                fileName,
-                containerName
-        );
+        String blobName = normalizarNombreBlob(fileName, containerName);
 
         // 2. Obtener el contenedor
         BlobContainerClient containerClient =
-                blobServiceClient.getBlobContainerClient(
-                        containerName
-                );
+                blobServiceClient.getBlobContainerClient(containerName);
 
         // 3. Obtener el archivo
-        BlobClient blobClient =
-                containerClient.getBlobClient(blobName);
+        BlobClient blobClient = containerClient.getBlobClient(blobName);
 
         // 4. Comprobar que existe
         if (!blobClient.exists()) {
 
-            throw new IllegalStateException(
-                    "El archivo solicitado no existe."
-            );
+            throw new IllegalStateException("El archivo solicitado no existe.");
         }
 
         // 5. Permitir únicamente lectura
-        BlobSasPermission permission =
-                new BlobSasPermission()
-                        .setReadPermission(true);
+        BlobSasPermission permission = new BlobSasPermission().setReadPermission(true);
 
         // 6. Configurar la caducidad
-        OffsetDateTime expiryTime =
-                obtenerFechaCaducidad();
+        OffsetDateTime expiryTime = obtenerFechaCaducidad();
 
         // 7. Configurar visualización en el navegador
         BlobServiceSasSignatureValues sasValues =
-                new BlobServiceSasSignatureValues(
-                        expiryTime,
-                        permission
-                )
-                .setProtocol(SasProtocol.HTTPS_ONLY)
-                .setContentDisposition("inline")
-                .setCacheControl("private, no-store");
+                new BlobServiceSasSignatureValues(expiryTime, permission)
+                        .setProtocol(SasProtocol.HTTPS_ONLY)
+                        .setContentDisposition("inline")
+                        .setCacheControl("private, no-store");
 
         // 8. Generar el token SAS
         String sasToken = blobClient.generateSas(sasValues);
@@ -322,26 +210,15 @@ public class AzureBlobService {
     // ELIMINAR ARCHIVO
     // =====================================================
 
-    /**
-     * Elimina un archivo de Azure si existe.
-     */
-    public void eliminarArchivo(
-            String containerName,
-            String fileName
-    ) {
+    /** Elimina un archivo de Azure si existe. */
+    public void eliminarArchivo(String containerName, String fileName) {
 
-        String blobName = normalizarNombreBlob(
-                fileName,
-                containerName
-        );
+        String blobName = normalizarNombreBlob(fileName, containerName);
 
         BlobContainerClient containerClient =
-                blobServiceClient.getBlobContainerClient(
-                        containerName
-                );
+                blobServiceClient.getBlobContainerClient(containerName);
 
-        BlobClient blobClient =
-                containerClient.getBlobClient(blobName);
+        BlobClient blobClient = containerClient.getBlobClient(blobName);
 
         blobClient.deleteIfExists();
     }
@@ -350,14 +227,8 @@ public class AzureBlobService {
     // ELIMINAR ARCHIVO DESDE SU URL
     // =====================================================
 
-    /**
-     * Elimina un archivo utilizando la URL almacenada
-     * en la base de datos.
-     */
-    public void eliminarBlobDesdeUrl(
-            String blobUrl,
-            String containerName
-    ) {
+    /** Elimina un archivo utilizando la URL almacenada en la base de datos. */
+    public void eliminarBlobDesdeUrl(String blobUrl, String containerName) {
 
         if (blobUrl == null || blobUrl.isBlank()) {
             return;
@@ -370,20 +241,15 @@ public class AzureBlobService {
     // FECHA DE CADUCIDAD DEL TOKEN SAS
     // =====================================================
 
-    /**
-     * Calcula la fecha de expiración del token SAS en UTC.
-     */
+    /** Calcula la fecha de expiración del token SAS en UTC. */
     private OffsetDateTime obtenerFechaCaducidad() {
 
         if (sasExpiryMinutes <= 0) {
 
-            throw new IllegalStateException(
-                    "La duración del token SAS debe ser positiva."
-            );
+            throw new IllegalStateException("La duración del token SAS debe ser positiva.");
         }
 
-        return OffsetDateTime.now(ZoneOffset.UTC)
-                .plusMinutes(sasExpiryMinutes);
+        return OffsetDateTime.now(ZoneOffset.UTC).plusMinutes(sasExpiryMinutes);
     }
 
     // =====================================================
@@ -391,30 +257,20 @@ public class AzureBlobService {
     // =====================================================
 
     /**
-     * Permite utilizar tanto nombres de archivo como URLs
-     * completas de Azure Blob Storage.
+     * Permite utilizar tanto nombres de archivo como URLs completas de Azure Blob Storage.
      *
-     * Conserva las subcarpetas y elimina los parámetros SAS
-     * cuando recibe una URL.
+     * <p>Conserva las subcarpetas y elimina los parámetros SAS cuando recibe una URL.
      */
-    private String normalizarNombreBlob(
-            String fileNameOrUrl,
-            String containerName
-    ) {
+    private String normalizarNombreBlob(String fileNameOrUrl, String containerName) {
 
-        if (fileNameOrUrl == null ||
-                fileNameOrUrl.isBlank()) {
+        if (fileNameOrUrl == null || fileNameOrUrl.isBlank()) {
 
-            throw new IllegalArgumentException(
-                    "El nombre del archivo no es válido."
-            );
+            throw new IllegalArgumentException("El nombre del archivo no es válido.");
         }
 
         // Si ya recibimos un nombre de blob, devolverlo
-        if (!fileNameOrUrl.regionMatches(
-                    true, 0, "http://", 0, 7)
-                && !fileNameOrUrl.regionMatches(
-                    true, 0, "https://", 0, 8)) {
+        if (!fileNameOrUrl.regionMatches(true, 0, "http://", 0, 7)
+                && !fileNameOrUrl.regionMatches(true, 0, "https://", 0, 8)) {
 
             return fileNameOrUrl;
         }
@@ -424,48 +280,33 @@ public class AzureBlobService {
 
         // Obtener la URL real del contenedor configurado
         BlobContainerClient containerClient =
-                blobServiceClient.getBlobContainerClient(
-                        containerName
-                );
+                blobServiceClient.getBlobContainerClient(containerName);
 
-        URI containerUri = URI.create(
-                containerClient.getBlobContainerUrl()
-        );
+        URI containerUri = URI.create(containerClient.getBlobContainerUrl());
 
         // Comprobar que pertenece a nuestra cuenta de Azure
-        if (blobUri.getHost() == null ||
-                !blobUri.getHost().equalsIgnoreCase(
-                        containerUri.getHost())) {
+        if (blobUri.getHost() == null
+                || !blobUri.getHost().equalsIgnoreCase(containerUri.getHost())) {
 
-            throw new IllegalArgumentException(
-                    "La URL no pertenece a la cuenta de Azure."
-            );
+            throw new IllegalArgumentException("La URL no pertenece a la cuenta de Azure.");
         }
 
         String blobPath = blobUri.getPath();
 
-        String containerPath =
-                containerUri.getPath() + "/";
+        String containerPath = containerUri.getPath() + "/";
 
         // Comprobar que pertenece al contenedor indicado
-        if (blobPath == null ||
-                !blobPath.startsWith(containerPath)) {
+        if (blobPath == null || !blobPath.startsWith(containerPath)) {
 
-            throw new IllegalArgumentException(
-                    "La URL no pertenece al contenedor indicado."
-            );
+            throw new IllegalArgumentException("La URL no pertenece al contenedor indicado.");
         }
 
         // Obtener la ruta relativa al contenedor
-        String blobName = blobPath.substring(
-                containerPath.length()
-        );
+        String blobName = blobPath.substring(containerPath.length());
 
         if (blobName.isBlank()) {
 
-            throw new IllegalArgumentException(
-                    "No se pudo obtener el nombre del archivo."
-            );
+            throw new IllegalArgumentException("No se pudo obtener el nombre del archivo.");
         }
 
         return blobName;
@@ -476,15 +317,12 @@ public class AzureBlobService {
     // =====================================================
 
     /**
-     * Elimina el UUID inicial utilizado durante la subida
-     * para recuperar el nombre original del archivo.
+     * Elimina el UUID inicial utilizado durante la subida para recuperar el nombre original del
+     * archivo.
      */
-    private String extraerNombreDescarga(
-            String fileNameOrUrl
-    ) {
+    private String extraerNombreDescarga(String fileNameOrUrl) {
 
-        if (fileNameOrUrl == null ||
-                fileNameOrUrl.isBlank()) {
+        if (fileNameOrUrl == null || fileNameOrUrl.isBlank()) {
 
             return "archivo";
         }
@@ -492,10 +330,8 @@ public class AzureBlobService {
         String nombre = fileNameOrUrl;
 
         // Si recibe una URL, obtener únicamente su ruta
-        if (nombre.regionMatches(
-                    true, 0, "http://", 0, 7)
-                || nombre.regionMatches(
-                    true, 0, "https://", 0, 8)) {
+        if (nombre.regionMatches(true, 0, "http://", 0, 7)
+                || nombre.regionMatches(true, 0, "https://", 0, 8)) {
 
             nombre = URI.create(nombre).getPath();
         }
@@ -504,18 +340,16 @@ public class AzureBlobService {
         nombre = limpiarNombreArchivo(nombre);
 
         // Eliminar UUID inicial
-        nombre = nombre.replaceFirst(
-                "(?i)^[0-9a-f]{8}-" +
-                "[0-9a-f]{4}-" +
-                "[0-9a-f]{4}-" +
-                "[0-9a-f]{4}-" +
-                "[0-9a-f]{12}-",
-                ""
-        );
+        nombre =
+                nombre.replaceFirst(
+                        "(?i)^[0-9a-f]{8}-"
+                                + "[0-9a-f]{4}-"
+                                + "[0-9a-f]{4}-"
+                                + "[0-9a-f]{4}-"
+                                + "[0-9a-f]{12}-",
+                        "");
 
-        if (nombre.isBlank()
-                || nombre.equals(".")
-                || nombre.equals("..")) {
+        if (nombre.isBlank() || nombre.equals(".") || nombre.equals("..")) {
 
             return "archivo";
         }
@@ -528,8 +362,8 @@ public class AzureBlobService {
     // =====================================================
 
     /**
-     * Elimina rutas locales, caracteres de control
-     * y caracteres problemáticos del nombre del archivo.
+     * Elimina rutas locales, caracteres de control y caracteres problemáticos del nombre del
+     * archivo.
      */
     private String limpiarNombreArchivo(String nombre) {
 
@@ -541,19 +375,12 @@ public class AzureBlobService {
         nombre = nombre.replace('\\', '/');
 
         // Obtener únicamente el nombre del archivo
-        nombre = nombre.substring(
-                nombre.lastIndexOf('/') + 1
-        );
+        nombre = nombre.substring(nombre.lastIndexOf('/') + 1);
 
         // Sustituir caracteres problemáticos
-        nombre = nombre.replaceAll(
-                "[\\p{Cntrl}\\\\/:*?\"<>|]",
-                "_"
-        ).trim();
+        nombre = nombre.replaceAll("[\\p{Cntrl}\\\\/:*?\"<>|]", "_").trim();
 
-        if (nombre.isBlank()
-                || nombre.equals(".")
-                || nombre.equals("..")) {
+        if (nombre.isBlank() || nombre.equals(".") || nombre.equals("..")) {
 
             return "archivo";
         }

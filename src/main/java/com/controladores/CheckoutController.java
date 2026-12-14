@@ -1,7 +1,15 @@
 package com.controladores;
 
-import java.math.BigDecimal;
-import java.util.Map;
+import com.model.PaymentEntity;
+import com.model.PaymentRequest;
+import com.model.PaymentResponse;
+import com.model.Producto;
+import com.repository.ProductoRepository;
+import com.service.PaymentService;
+import com.stripe.exception.CardException;
+import com.stripe.exception.StripeException;
+
+import jakarta.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -15,17 +23,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import java.util.Objects;
-import com.stripe.exception.CardException;
-import com.model.PaymentEntity;
-import com.model.PaymentRequest;
-import com.model.PaymentResponse;
-import com.model.Producto;
-import com.repository.ProductoRepository;
-import com.service.PaymentService;
-import com.stripe.exception.StripeException;
 
-import jakarta.servlet.http.HttpSession;
+import java.util.Map;
+import java.util.Objects;
 
 @Controller
 public class CheckoutController {
@@ -36,187 +36,168 @@ public class CheckoutController {
     private final PaymentService paymentService;
     private final ProductoRepository productoRepository;
 
-    public CheckoutController(PaymentService paymentService, ProductoRepository productoRepository) {
+    public CheckoutController(
+            PaymentService paymentService, ProductoRepository productoRepository) {
         this.paymentService = paymentService;
         this.productoRepository = productoRepository;
     }
 
     @GetMapping("/checkout")
     public String mostrarCheckout(@RequestParam("productoId") Long productoId, Model model) {
-        Producto producto = productoRepository.findById(productoId)
-            .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado"));
+        Producto producto =
+                productoRepository
+                        .findById(productoId)
+                        .filter(Producto::isDisponible)
+                        .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado"));
 
         model.addAttribute("productoId", producto.getId());
         model.addAttribute("precio", producto.getPrecio());
         model.addAttribute("nombreProducto", producto.getNombre());
+        if (!stripePublicKey.matches("pk_(test|live)_[A-Za-z0-9]+")) {
+            throw new IllegalStateException("Revisa la clave pública de Stripe");
+        }
         model.addAttribute("stripePublicKey", stripePublicKey);
 
         return "checkout";
     }
-    
-    @PostMapping(
-        value = "/checkout",
-        consumes = MediaType.APPLICATION_JSON_VALUE
-    )
+
+    @PostMapping(value = "/checkout", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<?> procesarPago(
-            @RequestBody Map<String, Object> requestBody,
-            HttpSession session) {
+            @RequestBody Map<String, Object> requestBody, HttpSession session) {
 
         try {
 
-            // 1. Obtener el identificador del producto
-            Long productoId = Long.parseLong(
-                    String.valueOf(requestBody.get("productoId"))
-            );
+            // Obtener el identificador del producto
+            Long productoId = Long.parseLong(String.valueOf(requestBody.get("productoId")));
 
-            // 2. Obtener el producto de la base de datos
-            Producto producto = productoRepository.findById(productoId)
-                    .orElseThrow(() ->
-                            new IllegalArgumentException("Producto no encontrado"));
+            // Obtener los datos del formulario
+            String stripeEmail = Objects.toString(requestBody.get("email"), "").trim();
 
-            // 3. Obtener el precio real en céntimos
-            Long amount = producto.getPrecio()
-                    .movePointRight(2)
-                    .longValueExact();
+            String paymentMethodId =
+                    Objects.toString(requestBody.get("paymentMethodId"), "").trim();
 
-            // 4. Obtener los datos del formulario
-            String stripeEmail = Objects.toString(
-                    requestBody.get("email"), ""
-            ).trim();
-
-            String paymentMethodId = Objects.toString(
-                    requestBody.get("paymentMethodId"), ""
-            ).trim();
-
-            // 5. Validar el email
+            // Validar el email
             if (stripeEmail.isBlank()) {
 
-                return ResponseEntity.badRequest().body(Map.of(
-                        "success", false,
-                        "message", "Debes introducir un correo electrónico."
-                ));
+                return ResponseEntity.badRequest()
+                        .body(
+                                Map.of(
+                                        "success",
+                                        false,
+                                        "message",
+                                        "Debes introducir un correo electrónico."));
             }
 
-            // 6. Validar el método de pago
+            // Validar el método de pago
             if (paymentMethodId.isBlank()) {
 
-                return ResponseEntity.badRequest().body(Map.of(
-                        "success", false,
-                        "message", "Falta el método de pago."
-                ));
+                return ResponseEntity.badRequest()
+                        .body(Map.of("success", false, "message", "Falta el método de pago."));
             }
 
-            // 7. Crear la solicitud de pago
-            String description = producto.getNombre();
-            String currency = "EUR";
+            // Crear la solicitud de pago
+            PaymentRequest request =
+                    new PaymentRequest(productoId, "eur", stripeEmail, paymentMethodId);
 
-            PaymentRequest request = new PaymentRequest(
-                    producto.getId(),
-                    description,
-                    currency,
-                    stripeEmail,
-                    paymentMethodId,
-                    amount
-            );
+            // Procesar el pago mediante Stripe
+            PaymentResponse response = paymentService.processPayment(request);
 
-            // 8. Procesar el pago mediante Stripe
-            PaymentResponse response =
-                    paymentService.processPayment(request);
+            // Guardar los datos en sesión
+            session.setAttribute("paymentIntentId", response.paymentIntentId());
 
-            // 9. Guardar los datos en sesión
-            session.setAttribute(
-                    "paymentIntentId",
-                    response.paymentIntentId()
-            );
-
-            session.setAttribute(
-                    "productoId",
-                    request.productoId()
-            );
-
-            // 10. Gestionar los estados del pago
+            // Gestionar los estados del pago
             switch (response.status()) {
 
                 // Pago completado correctamente
                 case "succeeded":
-
-                    return ResponseEntity.ok(Map.of(
-                            "success", true,
-                            "paymentId", response.paymentIntentId()
-                    ));
+                    return ResponseEntity.ok(
+                            Map.of("success", true, "paymentId", response.paymentIntentId()));
 
                 // Autorización bancaria 3D Secure
                 case "requires_action":
-
-                    return ResponseEntity.ok(Map.of(
-                            "success", false,
-                            "requiresAction", true,
-                            "clientSecret", response.clientSecret(),
-                            "paymentId", response.paymentIntentId()
-                    ));
+                    return ResponseEntity.ok(
+                            Map.of(
+                                    "success",
+                                    false,
+                                    "requiresAction",
+                                    true,
+                                    "clientSecret",
+                                    response.clientSecret(),
+                                    "paymentId",
+                                    response.paymentIntentId()));
 
                 // Pago en procesamiento
                 case "processing":
-
-                    return ResponseEntity.ok(Map.of(
-                            "success", false,
-                            "processing", true,
-                            "paymentId", response.paymentIntentId(),
-                            "message", "El pago está siendo procesado."
-                    ));
+                    return ResponseEntity.ok(
+                            Map.of(
+                                    "success",
+                                    false,
+                                    "processing",
+                                    true,
+                                    "paymentId",
+                                    response.paymentIntentId(),
+                                    "message",
+                                    "El pago está siendo procesado."));
 
                 // Otros estados
                 default:
-
-                    return ResponseEntity.badRequest().body(Map.of(
-                            "success", false,
-                            "message", "No se pudo completar el pago."
-                    ));
+                    return ResponseEntity.badRequest()
+                            .body(
+                                    Map.of(
+                                            "success",
+                                            false,
+                                            "message",
+                                            "No se pudo completar el pago."));
             }
 
         } catch (CardException e) {
 
             return ResponseEntity.status(HttpStatus.PAYMENT_REQUIRED)
-                    .body(Map.of(
-                            "success", false,
-                            "message", "La tarjeta ha sido rechazada. "
-                                    + "Comprueba los datos o utiliza otra tarjeta."
-                    ));
+                    .body(
+                            Map.of(
+                                    "success",
+                                    false,
+                                    "message",
+                                    "La tarjeta ha sido rechazada. "
+                                            + "Comprueba los datos o utiliza otra tarjeta."));
 
         } catch (StripeException e) {
 
             return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
-                    .body(Map.of(
-                            "success", false,
-                            "message", "No se pudo verificar el pago con Stripe."
-                    ));
+                    .body(
+                            Map.of(
+                                    "success",
+                                    false,
+                                    "message",
+                                    "No se pudo verificar el pago con Stripe."));
 
         } catch (IllegalArgumentException e) {
 
-            return ResponseEntity.badRequest().body(Map.of(
-                    "success", false,
-                    "message", "Los datos del pago no son válidos."
-            ));
+            return ResponseEntity.badRequest()
+                    .body(
+                            Map.of(
+                                    "success",
+                                    false,
+                                    "message",
+                                    "Los datos del pago no son válidos."));
 
         } catch (Exception e) {
 
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of(
-                            "success", false,
-                            "message", "Ocurrió un error inesperado al procesar el pago."
-                    ));
+                    .body(
+                            Map.of(
+                                    "success",
+                                    false,
+                                    "message",
+                                    "Ocurrió un error inesperado al procesar el pago."));
         }
     }
 
-    
     @GetMapping("/result")
     public String mostrarResultado(
             @RequestParam(required = false) String paymentId,
-            @RequestParam(
-                    name = "payment_intent",
-                    required = false
-            ) String stripePaymentId,
+            @RequestParam(name = "payment_intent", required = false) String stripePaymentId,
             HttpSession session,
             Model model) {
 
@@ -225,121 +206,77 @@ public class CheckoutController {
             // Obtener el identificador del pago
             String paymentIntentId = paymentId;
 
-            if (paymentIntentId == null ||
-                    paymentIntentId.isBlank()) {
+            if (paymentIntentId == null || paymentIntentId.isBlank()) {
 
                 paymentIntentId = stripePaymentId;
             }
 
-            if (paymentIntentId == null ||
-                    paymentIntentId.isBlank()) {
+            if (paymentIntentId == null || paymentIntentId.isBlank()) {
 
-                paymentIntentId = (String)
-                        session.getAttribute("paymentIntentId");
+                paymentIntentId = (String) session.getAttribute("paymentIntentId");
             }
 
             // Comprobar que existe un identificador
-            if (paymentIntentId == null ||
-                    paymentIntentId.isBlank()) {
+            if (paymentIntentId == null || paymentIntentId.isBlank()) {
 
                 model.addAttribute("pagoConfirmado", false);
                 model.addAttribute("estadoPago", "error");
-                model.addAttribute(
-                        "mensaje",
-                        "No se ha encontrado el pago."
-                );
+                model.addAttribute("mensaje", "No se ha encontrado el pago.");
 
                 return "result";
             }
 
             // Verificar directamente con Stripe
-            PaymentEntity payment =
-                    paymentService.verificarPago(paymentIntentId);
+            PaymentEntity payment = paymentService.verificarPago(paymentIntentId);
 
             // Obtener el producto asociado al pago verificado
             Long productoId = payment.getProducto().getId();
 
-            Producto producto = productoRepository
-                    .findById(productoId)
-                    .orElseThrow(() ->
-                            new IllegalArgumentException(
-                                    "Producto no encontrado."
-                            )
-                    );
+            Producto producto =
+                    productoRepository
+                            .findById(productoId)
+                            .orElseThrow(
+                                    () -> new IllegalArgumentException("Producto no encontrado."));
 
             // Datos para Thymeleaf
-            model.addAttribute(
-                    "nombreProducto",
-                    producto.getNombre()
-            );
+            model.addAttribute("nombreProducto", producto.getNombre());
 
-            model.addAttribute(
-                    "precioProducto",
-                    payment.getAmount()
-            );
+            model.addAttribute("precioProducto", payment.getAmount());
 
-            model.addAttribute(
-                    "paymentIntentId",
-                    payment.getPaymentIntentId()
-            );
+            model.addAttribute("paymentIntentId", payment.getPaymentIntentId());
 
-            model.addAttribute(
-                    "estadoPago",
-                    payment.getStatus()
-            );
-
-            model.addAttribute(
-                    "usuario",
-                    session.getAttribute("usuario")
-            );
+            model.addAttribute("estadoPago", payment.getStatus());
 
             // Gestionar el estado del pago
             switch (payment.getStatus()) {
-
                 case "succeeded":
-
                     model.addAttribute("pagoConfirmado", true);
                     model.addAttribute("productoId", productoId);
 
-                    model.addAttribute(
-                            "mensaje",
-                            "Pago realizado correctamente."
-                    );
+                    model.addAttribute("mensaje", "Pago realizado correctamente.");
 
                     break;
 
                 case "processing":
                 case "requires_action":
-
                     model.addAttribute("pagoConfirmado", false);
 
-                    model.addAttribute(
-                            "mensaje",
-                            "Tu pago está pendiente de confirmación."
-                    );
+                    model.addAttribute("mensaje", "Tu pago está pendiente de confirmación.");
 
                     break;
 
                 case "requires_payment_method":
                 case "canceled":
-
                     model.addAttribute("pagoConfirmado", false);
 
-                    model.addAttribute(
-                            "mensaje",
-                            "El pago ha sido rechazado o cancelado."
-                    );
+                    model.addAttribute("mensaje", "El pago ha sido rechazado o cancelado.");
 
                     break;
 
                 default:
-
                     model.addAttribute("pagoConfirmado", false);
 
-                    model.addAttribute(
-                            "mensaje",
-                            "El pago no se ha completado."
-                    );
+                    model.addAttribute("mensaje", "El pago no se ha completado.");
             }
 
             return "result";
@@ -356,8 +293,7 @@ public class CheckoutController {
             model.addAttribute(
                     "mensaje",
                     "No se pudo verificar el pago con Stripe. "
-                            + "Comprueba su estado antes de volver a pagar."
-            );
+                            + "Comprueba su estado antes de volver a pagar.");
 
             return "result";
 
@@ -366,14 +302,9 @@ public class CheckoutController {
             model.addAttribute("pagoConfirmado", false);
             model.addAttribute("estadoPago", "error");
 
-            model.addAttribute(
-                    "mensaje",
-                    "No se pudo verificar el pago."
-            );
+            model.addAttribute("mensaje", "No se pudo verificar el pago.");
 
             return "result";
         }
     }
-
 }
-

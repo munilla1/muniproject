@@ -4,7 +4,7 @@ public class RegistroDTO {
     private String username;
     private String correo;
     private String password;
-    
+
     public RegistroDTO() {}
 
     public RegistroDTO(String username, String correo, String password) {
