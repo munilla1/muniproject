@@ -1,48 +1,334 @@
 <!doctype html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
 <head th:replace="~{base :: head('Apuntes')}"></head>
+
 <body>
+
 <header th:replace="~{base :: barra('Apuntes')}"></header>
+
 <main sec:authorize="isAuthenticated()">
-    <h1 class="heading">Catálogo de apuntes</h1>
-    <p class="lead">Elige un tema y descarga tus apuntes desde el perfil después de la compra.</p>
-    <p class="panel" th:if="${productos == null or #lists.isEmpty(productos)}">Todavía no hay apuntes publicados.</p>
-    <div class="grid">
-            <article class="product-card" th:each="producto : ${productos}">
-                <div class="product-media">
-                    <img th:if="${producto.rutaImagen != null and !#strings.isEmpty(producto.rutaImagen)}"
-                        th:src="${producto.rutaImagen}"
-                        th:alt="${producto.nombre}">
-                    <img th:unless="${producto.rutaImagen != null and !#strings.isEmpty(producto.rutaImagen)}"
-                        th:src="@{/imagenes/yomismo.png}"
-                        th:alt="${producto.nombre}">
-                </div>
-                <div class="product-body">
-                    <span class="product-tag">Apunte digital</span>
-                    <h2 th:text="${producto.nombre}">Nombre del producto</h2>
-                    <p th:text="${producto.descripcion}">Descripción del producto</p>
-                    <div class="product-meta">
-                        <span class="product-price" th:text="' ' + ${producto.precio} + ' €'">9.99 €</span>
-                        <span class="product-status" th:text="${producto.disponible} ? 'Disponible' : 'No disponible'">Disponible</span>
-                    </div>
-                    <div class="product-actions">
-                        <form th:action="@{/checkout}" method="get">
-                            <input type="hidden" name="productoId" th:value="${producto.id}">
-                            <button type="submit" th:disabled="${producto.disponible != true}">
-                                Comprar
-                            </button>
-                        </form>
-                        <form sec:authorize="hasRole('ADMIN')"
-                              th:action="@{/admin/productos/eliminar/{id}(id=${producto.id})}"
-                              method="post"
-                              onsubmit="return confirm('¿Seguro que quieres eliminar este producto?');">
-                            <button type="submit" class="delete-button">Eliminar producto</button>
-                        </form>
-                    </div>
-                </div>
-            </article>
+
+    <!-- CABECERA DEL CATÁLOGO -->
+
+    <div class="offers-header">
+
+        <div class="offers-title-container">
+
+            <span class="offers-line"></span>
+
+            <h1 class="offers-title">
+
+                <i class="bi bi-stars"
+                   th:if="${tutorActivo == true}">
+                </i>
+
+                <span th:text="${tutorActivo == true}
+                    ? 'Apuntes inteligentes'
+                    : 'Catálogo de apuntes'">
+                    Apuntes inteligentes
+                </span>
+
+            </h1>
+
+            <span class="offers-line"></span>
+
         </div>
-    </main>
+
+        <p class="offers-description"
+           th:if="${tutorActivo == true}">
+
+            Tus apuntes ahora también responden.
+            Descarga, pregunta, practica y aprende
+            con la inteligencia artificial de
+
+            <strong class="catalog-ai-highlight">
+                MuniTech AI.
+            </strong>
+
+        </p>
+
+        <p class="offers-description"
+           th:unless="${tutorActivo == true}">
+
+            Descubre mis apuntes de tecnología e informática
+            y aprende a tu ritmo desde cualquier lugar.
+
+        </p>
+
+    </div>
+
+    <!-- CATÁLOGO VACÍO -->
+
+    <div class="panel catalog-empty"
+         th:if="${productos == null or #lists.isEmpty(productos)}">
+
+        <i class="bi bi-journal-bookmark"></i>
+
+        <h2>Próximamente</h2>
+
+        <p>
+            Todavía no hay apuntes publicados.
+        </p>
+
+    </div>
+
+    <!-- GRID DE PRODUCTOS -->
+
+    <div class="catalog-grid">
+
+        <article class="catalog-card"
+                 th:each="producto : ${productos}">
+
+            <!-- IMAGEN -->
+
+            <div class="catalog-image">
+
+                <img th:if="${!#strings.isEmpty(producto.rutaImagen)}"
+                     th:src="${producto.rutaImagen}"
+                     th:alt="${producto.nombre}"
+                     loading="lazy">
+
+                <img th:if="${#strings.isEmpty(producto.rutaImagen)}"
+                     th:src="@{/imagenes/yomismo.png}"
+                     th:alt="${producto.nombre}"
+                     loading="lazy">
+
+                <!-- INSIGNIA IA -->
+
+                <div class="catalog-ai-badge"
+                     th:if="${tutorActivo == true}">
+
+                    <i class="bi bi-stars"></i>
+                    IA integrada
+
+                </div>
+
+                <!-- FORMATO PDF -->
+
+                <div class="catalog-pdf-badge">
+
+                    <i class="bi bi-file-earmark-pdf"></i>
+                    PDF
+
+                </div>
+
+            </div>
+
+            <!-- INFORMACIÓN -->
+
+            <div class="catalog-body">
+
+                <div class="catalog-category">
+
+                    <i class="bi bi-journal-code"></i>
+
+                    APUNTE DIGITAL
+
+                </div>
+
+                <h2 class="catalog-title"
+                    th:text="${producto.nombre}">
+
+                    Nombre del producto
+
+                </h2>
+
+                <p class="catalog-description"
+                   th:text="${producto.descripcion}">
+
+                    Descripción del producto.
+
+                </p>
+
+                <!-- CARACTERÍSTICAS -->
+
+                <div class="catalog-features">
+
+                    <div class="catalog-feature">
+
+                        <i class="bi bi-cloud-arrow-down"></i>
+
+                        <span>Descarga digital en PDF</span>
+
+                    </div>
+
+                    <div class="catalog-feature">
+
+                        <i class="bi bi-person-check"></i>
+
+                        <span>Acceso desde tu perfil</span>
+
+                    </div>
+
+                    <div class="catalog-feature">
+
+                        <i class="bi bi-shield-check"></i>
+
+                        <span>Pago seguro con Stripe</span>
+
+                    </div>
+
+                </div>
+
+                <!-- FUNCIONALIDADES IA -->
+
+                <div class="catalog-ai-box"
+                     th:if="${tutorActivo == true}">
+
+                    <div class="catalog-ai-title">
+
+                        <i class="bi bi-stars"></i>
+
+                        <span>MuniTech AI</span>
+
+                    </div>
+
+                    <p>
+                        Interactúa con tus apuntes mediante
+                        inteligencia artificial generativa.
+                    </p>
+
+                    <div class="catalog-ai-tags">
+
+                        <span>
+                            <i class="bi bi-chat-dots"></i>
+                            Consultas
+                        </span>
+
+                        <span>
+                            <i class="bi bi-file-text"></i>
+                            Resúmenes
+                        </span>
+
+                        <span>
+                            <i class="bi bi-ui-checks"></i>
+                            Test
+                        </span>
+
+                    </div>
+
+                    <small class="catalog-ai-limit"
+                           th:if="${iaExterna == true}">
+
+                        Consultas sujetas a límites diarios
+                        y compatibilidad del documento.
+
+                    </small>
+
+                </div>
+
+                <!-- PRECIO Y DISPONIBILIDAD -->
+
+                <div class="catalog-bottom">
+
+                    <div class="catalog-meta">
+
+                        <div class="catalog-price-container">
+
+                            <span class="catalog-price-label">
+                                PRECIO
+                            </span>
+
+                            <span class="catalog-price"
+                                  th:text="${#numbers.formatDecimal(
+                                      producto.precio,
+                                      1,
+                                      'POINT',
+                                      2,
+                                      'COMMA'
+                                  )} + ' €'">
+
+                                9,99 €
+
+                            </span>
+
+                        </div>
+
+                        <span class="catalog-status"
+                              th:classappend="${producto.disponible}
+                                  ? 'status-available'
+                                  : 'status-unavailable'">
+
+                            <span class="status-dot"></span>
+
+                            <span th:text="${producto.disponible}
+                                ? 'Disponible'
+                                : 'No disponible'">
+
+                                Disponible
+
+                            </span>
+
+                        </span>
+
+                    </div>
+
+                    <!-- BOTÓN COMPRAR -->
+
+                    <div class="catalog-actions">
+
+                        <form th:action="@{/checkout}"
+                              method="get">
+
+                            <input type="hidden"
+                                   name="productoId"
+                                   th:value="${producto.id}">
+
+                            <button type="submit"
+                                    class="catalog-buy-btn"
+                                    th:disabled="${producto.disponible != true}">
+
+                                <i class="bi bi-cart3"></i>
+
+                                <span th:text="${producto.disponible}
+                                    ? 'Comprar ahora'
+                                    : 'No disponible'">
+
+                                    Comprar ahora
+
+                                </span>
+
+                            </button>
+
+                        </form>
+
+                        <!-- EXCLUSIVO ADMINISTRADORES -->
+
+                        <form sec:authorize="hasRole('ADMIN')"
+                              th:action="@{/admin/productos/eliminar/{id}
+                                         (id=${producto.id})}"
+                              method="post"
+                              onsubmit="return confirm(
+                                  '¿Seguro que quieres eliminar este producto? Si tiene compras asociadas, se retirará del catálogo conservando las descargas anteriores.'
+                              );">
+
+                            <button type="submit"
+                                    class="catalog-delete-btn">
+
+                                <i class="bi bi-trash3"></i>
+
+                                Eliminar producto
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </div>
+
+</main>
+
 <footer th:replace="~{base :: pie}"></footer>
+
 </body>
 </html>

@@ -18,7 +18,11 @@
         <a th:href="@{/pagPrincipalJuego}" aria-label="Inicio"><img th:src="@{/imagenes/yomismo.png}" alt=""></a>
         <nav aria-label="Principal">
             <a th:href="@{/pagPrincipalJuego}" th:attr="aria-current=${actual == 'Inicio' ? 'page' : null}">Inicio</a>
-            <a th:href="@{/infografias}" th:attr="aria-current=${actual == 'Apuntes' ? 'page' : null}">Apuntes</a>
+            <a th:href="@{/infografias}"
+                th:attr="aria-current=${actual == 'Apuntes' ? 'page' : null}">
+                Apuntes con IA
+                <i class="bi bi-stars nav-ai-icon"></i>
+            </a>            
             <a th:href="@{/perfil}" th:attr="aria-current=${actual == 'Perfil' ? 'page' : null}">Perfil</a>
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/subir-producto}">Subir producto</a>
         </nav>

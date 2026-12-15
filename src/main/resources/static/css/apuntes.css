@@ -1213,3 +1213,659 @@ form.consulta-ai {
         transform: none;
     }
 }
+
+.nav-ai-icon {
+    color: #ffbe45;
+    font-size: 18px;
+    margin-left: 4px;
+    text-shadow: 0 0 12px rgba(255, 190, 69, 0.6);
+}
+
+/* ==========================================
+   MUNITECH - CATÁLOGO DE APUNTES
+   ========================================== */
+
+.catalog-ai-highlight {
+    color: #ffca60;
+    font-weight: 700;
+}
+
+/* GRID */
+
+.catalog-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+
+    gap: 26px;
+
+    width: 100%;
+    margin: 35px auto;
+}
+
+/* ==========================================
+   TARJETA PRINCIPAL
+   ========================================== */
+
+.catalog-card {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            ellipse at top right,
+            rgba(255, 190, 69, 0.07),
+            transparent 55%
+        ),
+        linear-gradient(
+            145deg,
+            #202024,
+            #111115
+        );
+
+    border: 1px solid rgba(255, 255, 255, 0.12);
+
+    border-radius: 24px;
+
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+
+    transition:
+        transform 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+}
+
+.catalog-card:hover {
+    transform: translateY(-7px);
+
+    border-color: rgba(255, 190, 69, 0.55);
+
+    box-shadow:
+        0 22px 45px rgba(0, 0, 0, 0.45),
+        0 0 24px rgba(255, 190, 69, 0.10);
+}
+
+/* ==========================================
+   IMAGEN DEL PRODUCTO
+   ========================================== */
+
+.catalog-image {
+    position: relative;
+    overflow: hidden;
+
+    width: 100%;
+    aspect-ratio: 16 / 9;
+
+    background: #101014;
+}
+
+.catalog-image img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transition: transform 0.6s ease;
+}
+
+.catalog-card:hover .catalog-image img {
+    transform: scale(1.07);
+}
+
+.catalog-image::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.05) 40%,
+        rgba(15, 15, 19, 0.75) 100%
+    );
+
+    pointer-events: none;
+}
+
+/* ==========================================
+   INSIGNIA IA
+   ========================================== */
+
+.catalog-ai-badge {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 2;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 8px 14px;
+
+    border-radius: 30px;
+
+    background: linear-gradient(
+        135deg,
+        #ffe09a,
+        #ffb82e
+    );
+
+    color: #191208;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    box-shadow: 0 4px 18px rgba(255, 183, 52, 0.30);
+}
+
+.catalog-ai-badge i {
+    font-size: 16px;
+}
+
+/* INSIGNIA PDF */
+
+.catalog-pdf-badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 2;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 8px 12px;
+
+    background: rgba(10, 10, 14, 0.82);
+
+    backdrop-filter: blur(12px);
+
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-radius: 12px;
+
+    color: #ffffff;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ==========================================
+   CONTENIDO
+   ========================================== */
+
+.catalog-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    padding: 25px;
+
+    text-align: left;
+}
+
+.catalog-category {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 12px;
+
+    color: #ffca60;
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+}
+
+.catalog-category i {
+    font-size: 16px;
+}
+
+.catalog-title {
+    margin: 0 0 14px;
+
+    color: #ffffff;
+
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.3;
+
+    overflow-wrap: anywhere;
+}
+
+.catalog-description {
+    margin: 0 0 20px;
+
+    color: #c5c5ce;
+
+    font-size: 15px;
+    line-height: 1.75;
+
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   CARACTERÍSTICAS
+   ========================================== */
+
+.catalog-features {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    padding: 18px 0;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.catalog-feature {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    color: #dedee4;
+
+    font-size: 14px;
+}
+
+.catalog-feature i {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 28px;
+
+    flex-shrink: 0;
+
+    background: rgba(255, 190, 69, 0.09);
+
+    border-radius: 8px;
+
+    color: #ffca60;
+
+    font-size: 15px;
+}
+
+/* ==========================================
+   MUNITECH AI
+   ========================================== */
+
+.catalog-ai-box {
+    position: relative;
+
+    margin: 5px 0 22px;
+    padding: 18px;
+
+    background:
+        radial-gradient(
+            ellipse at top right,
+            rgba(255, 190, 69, 0.12),
+            transparent 70%
+        ),
+        rgba(255, 190, 69, 0.035);
+
+    border: 1px solid rgba(255, 190, 69, 0.25);
+
+    border-radius: 16px;
+
+    transition: border-color 0.3s ease;
+}
+
+.catalog-card:hover .catalog-ai-box {
+    border-color: rgba(255, 190, 69, 0.45);
+}
+
+.catalog-ai-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-bottom: 9px;
+
+    color: #ffcf71;
+
+    font-family: 'Orbitron', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.catalog-ai-title i {
+    font-size: 21px;
+
+    color: #ffbe45;
+
+    filter: drop-shadow(
+        0 0 6px rgba(255, 190, 69, 0.40)
+    );
+}
+
+.catalog-ai-box p {
+    margin: 0 0 14px;
+
+    color: #d3d3da;
+
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ETIQUETAS IA */
+
+.catalog-ai-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.catalog-ai-tags span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 6px 10px;
+
+    background: rgba(255, 190, 69, 0.08);
+
+    border: 1px solid rgba(255, 190, 69, 0.15);
+    border-radius: 8px;
+
+    color: #ffda92;
+
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.catalog-ai-limit {
+    display: block;
+
+    margin-top: 12px;
+
+    color: #b6b6bf;
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* ==========================================
+   PRECIO Y DISPONIBILIDAD
+   ========================================== */
+
+.catalog-bottom {
+    margin-top: auto;
+}
+
+.catalog-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    padding: 20px 0;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.catalog-price-container {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.catalog-price-label {
+    color: #a4a4b0;
+
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.8px;
+}
+
+.catalog-price {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 27px;
+    font-weight: 700;
+
+    background: linear-gradient(
+        90deg,
+        #ffe6ad,
+        #ffb82e
+    );
+
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* ESTADO */
+
+.catalog-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 7px 12px;
+
+    border-radius: 30px;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: currentColor;
+}
+
+.status-available {
+    background: rgba(52, 211, 153, 0.09);
+
+    border: 1px solid rgba(52, 211, 153, 0.22);
+
+    color: #6ee7b7;
+}
+
+.status-available .status-dot {
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
+}
+
+.status-unavailable {
+    background: rgba(255, 95, 95, 0.09);
+
+    border: 1px solid rgba(255, 95, 95, 0.22);
+
+    color: #ff9292;
+}
+
+/* ==========================================
+   BOTONES
+   ========================================== */
+
+.catalog-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.catalog-actions form {
+    display: block;
+
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.catalog-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    width: 100%;
+    min-height: 50px;
+
+    box-sizing: border-box;
+
+    margin: 0;
+    padding: 14px 18px;
+
+    border: 1px solid transparent;
+    border-radius: 14px;
+
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        background 0.25s ease;
+}
+
+.catalog-actions button i {
+    font-size: 18px;
+}
+
+/* COMPRAR */
+
+.catalog-actions .catalog-buy-btn {
+    background: linear-gradient(
+        135deg,
+        #ffda87,
+        #ffbe45,
+        #f5a900
+    );
+
+    color: #15100a;
+
+    box-shadow: 0 6px 18px rgba(255, 183, 52, 0.15);
+}
+
+.catalog-actions .catalog-buy-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+
+    box-shadow: 0 10px 25px rgba(255, 183, 52, 0.30);
+}
+
+.catalog-actions .catalog-buy-btn:disabled {
+    background: #303035;
+
+    color: #97979e;
+
+    box-shadow: none;
+
+    cursor: not-allowed;
+}
+
+/* ELIMINAR - ADMIN */
+
+.catalog-actions .catalog-delete-btn {
+    background: rgba(255, 75, 75, 0.07);
+
+    border: 1px solid rgba(255, 95, 95, 0.35);
+
+    color: #ff9999;
+
+    box-shadow: none;
+}
+
+.catalog-actions .catalog-delete-btn:hover {
+    background: rgba(255, 75, 75, 0.16);
+
+    border-color: #ff6868;
+
+    color: #ffb5b5;
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 5px 15px rgba(255, 75, 75, 0.10);
+}
+
+/* ==========================================
+   CATÁLOGO VACÍO
+   ========================================== */
+
+.catalog-empty {
+    padding: 50px;
+    text-align: center;
+}
+
+.catalog-empty i {
+    display: block;
+
+    margin-bottom: 18px;
+
+    color: #ffbe45;
+
+    font-size: 45px;
+}
+
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+
+@media (max-width: 600px) {
+
+    .catalog-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .catalog-body {
+        padding: 20px;
+    }
+
+    .catalog-title {
+        font-size: 21px;
+    }
+
+    .catalog-price {
+        font-size: 24px;
+    }
+
+    .catalog-ai-badge {
+        font-size: 12px;
+        padding: 7px 11px;
+    }
+
+    .catalog-pdf-badge {
+        font-size: 11px;
+    }
+
+    .catalog-actions button {
+        font-size: 15px;
+    }
+
+    .catalog-ai-tags span {
+        font-size: 11px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .catalog-card,
+    .catalog-image img,
+    .catalog-actions button {
+        transition: none;
+    }
+
+    .catalog-card:hover,
+    .catalog-card:hover .catalog-image img,
+    .catalog-actions button:hover {
+        transform: none;
+    }
+}
